@@ -3573,6 +3573,61 @@ const applyClinicDataToCustomizationsObject = (existing: Record<string, any>, cl
   }
 };
 
+// Helper: Synchronize index.html OpenGraph & Twitter share card meta tags with clinicData.ogImage
+// so external link-preview crawlers (WhatsApp, iMessage, Facebook, LinkedIn, X/Twitter) see the updated image without executing client-side JS
+function syncIndexHtmlSocialMeta(clinicData: any): void {
+  try {
+    const cleanNonDummy = (rawUrl?: string): string => {
+      const val = (rawUrl || '').trim();
+      if (!val || val.includes('unsplash.com') || val.includes('googleusercontent.com')) {
+        return '';
+      }
+      return val;
+    };
+
+    const resolvedOgImage =
+      cleanNonDummy(clinicData?.ogImage) ||
+      cleanNonDummy(clinicData?.logo?.full) ||
+      cleanNonDummy(clinicData?.logo?.icon) ||
+      cleanNonDummy(clinicData?.exteriorPhoto) ||
+      '/assets/clinic-og-image.webp';
+
+    const escapeHtmlAttr = (str: string) =>
+      String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/"/g, '&quot;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+
+    const safeImg = escapeHtmlAttr(resolvedOgImage);
+    const htmlPaths = [
+      path.resolve(__dirname, 'index.html'),
+      path.resolve(__dirname, 'dist', 'index.html'),
+    ];
+
+    for (const htmlFilePath of htmlPaths) {
+      if (!fs.existsSync(htmlFilePath)) continue;
+      const currentHtml = fs.readFileSync(htmlFilePath, 'utf-8');
+      let updatedHtml = currentHtml
+        .replace(
+          /<meta\s+property="og:image"\s+content="[^"]*"\s*\/?>/i,
+          `<meta property="og:image" content="${safeImg}" />`
+        )
+        .replace(
+          /<meta\s+name="twitter:image"\s+content="[^"]*"\s*\/?>/i,
+          `<meta name="twitter:image" content="${safeImg}" />`
+        );
+
+      if (updatedHtml !== currentHtml) {
+        writeFileAtomicallySync(htmlFilePath, updatedHtml);
+        console.log(`[Admin] Synced social share og:image & twitter:image in ${htmlFilePath} -> ${resolvedOgImage}`);
+      }
+    }
+  } catch (err) {
+    console.warn('[Admin] Could not sync index.html social meta tags:', err);
+  }
+}
+
 // Handler for saving clinic data atomically to both src/data/clinicInfo.ts and src/data/siteCustomizations.json
 const handleSaveClinicData = (req: any, res: any) => {
   try {
@@ -3621,6 +3676,7 @@ const handleSaveClinicData = (req: any, res: any) => {
 
     writeFileAtomicallySync(clinicInfoPath, tsCode);
     writeFileAtomicallySync(customizationsPath, jsonPayload);
+    syncIndexHtmlSocialMeta(clinicData);
     console.log(`[Admin] Atomically persisted updated clinicData to ${clinicInfoPath} and ${customizationsPath}`);
 
     return res.json({
@@ -4629,6 +4685,7 @@ app.post('/api/admin/save-to-files', (req, res) => {
         applyClinicDataToCustomizationsObject(existing, reconciledClinicData);
         const tsCode = generateClinicInfoTs(reconciledClinicData);
         writeFileAtomicallySync(clinicInfoPath, tsCode);
+        syncIndexHtmlSocialMeta(reconciledClinicData);
         console.log(`[Admin] Also synced reconciled clinicInfo.ts via save-to-files`);
       } catch (err) {
         console.error('[Admin] Error baking clinicInfo.ts during save-to-files:', err);
@@ -5734,6 +5791,7 @@ const handleAdminAssetUpload = (req: any, res: any) => {
           existingCust.lastSynced = new Date().toISOString();
           writeFileAtomicallySync(clinicInfoPath, generateClinicInfoTs(reconciled));
           writeFileAtomicallySync(customizationsPath, JSON.stringify(existingCust, null, 2));
+          syncIndexHtmlSocialMeta(reconciled);
         } catch (syncErr) {
           console.warn(`[Admin] Could not auto-sync clinicInfo.ts after slot upload:`, syncErr);
         }

@@ -16,6 +16,7 @@ import {
   normalizeClinicSlotId
 } from '../utils/clinicImageHelper';
 import { LogoOutlineSkeleton } from './common/LogoOutlineSkeleton';
+import { ClinicImageWithPlaceholder } from './common/ClinicImageWithPlaceholder';
 import { 
   ClinicData, 
   ClinicLocation, 
@@ -1831,441 +1832,663 @@ export default function ClinicDataManager() {
         {(activeMenuOption === 'all' || activeMenuOption === 'assets') && (() => {
           const activeFacilityGallery = getSafeFacilityGallery(data.facilityGallery, data.interiorPhotos);
           return (
-            <section className="w-full border-b border-slate-200 py-8 px-4 sm:px-8">
-              <div className="flex flex-col sm:flex-row sm:items-baseline justify-between mb-6 pb-2 border-b border-slate-200">
+            <section className="w-full border-b border-slate-200 py-8 px-4 sm:px-8 space-y-8">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-3 border-b border-slate-200">
                 <div>
                   <span className="text-[11px] font-mono font-bold uppercase text-[#c5a880] tracking-wider">
-                    02 / Configuration
+                    02 / Visual Assets
                   </span>
-                  <h2 className="text-xl font-bold text-[#003334]">Brand Visual Assets & Clinic Gallery</h2>
+                  <h2 className="text-xl font-bold text-[#003334]">Brand Visual Assets &amp; Clinic Gallery</h2>
                 </div>
-                <span className="text-xs text-slate-500 font-mono mt-1 sm:mt-0">
-                  Maps to logo, exteriorPhoto, facilityGallery &amp; interiorPhotos
-                </span>
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                {renderImageField(
-                  'Logo Icon Asset',
-                  data.logo?.icon || '',
-                  (val) => updateNestedField('logo', 'icon', val),
-                  'logo_icon',
-                  '/assets/clinic-logo-icon.webp or image URL',
-                  'clinic-logo-icon'
-                )}
-
-                {renderImageField(
-                  'Full Logo Asset',
-                  data.logo?.full || '',
-                  (val) => updateNestedField('logo', 'full', val),
-                  'logo_full',
-                  '/assets/clinic-logo-full.webp or image URL',
-                  'clinic-logo-full'
-                )}
-
-                <div className="space-y-1">
-                  <label className="text-xs font-bold uppercase text-slate-700">Logo Alt Description</label>
-                  <input
-                    type="text"
-                    value={data.logo?.alt || ''}
-                    onChange={e => updateNestedField('logo', 'alt', e.target.value)}
-                    placeholder="Age Reversal Clinics Logo"
-                    className="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-sm font-medium text-slate-900 focus:outline-none focus:border-[#003334]"
-                  />
+              {/* Core Brand Assets: Responsive 1 col mobile, 2 cols tablet, 3 cols desktop */}
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 items-start">
+                <div className="bg-white border border-slate-200 rounded-xl p-4">
+                  {renderImageField(
+                    'Logo Icon Asset',
+                    data.logo?.icon || '',
+                    (val) => updateNestedField('logo', 'icon', val),
+                    'logo_icon',
+                    '/assets/clinic-logo-icon.webp',
+                    'clinic-logo-icon'
+                  )}
                 </div>
 
-                <div className="col-span-full md:col-span-1">
+                <div className="bg-white border border-slate-200 rounded-xl p-4">
+                  {renderImageField(
+                    'Full Logo Asset',
+                    data.logo?.full || '',
+                    (val) => updateNestedField('logo', 'full', val),
+                    'logo_full',
+                    '/assets/clinic-logo-full.webp',
+                    'clinic-logo-full'
+                  )}
+                </div>
+
+                <div className="bg-white border border-slate-200 rounded-xl p-4 md:col-span-2 lg:col-span-1">
                   {renderImageField(
                     'Clinic Exterior Photo',
                     data.exteriorPhoto || '',
                     (val) => updateField('exteriorPhoto', val),
                     'exteriorPhoto',
-                    '/assets/clinic-exterior.webp or image URL',
+                    '/assets/clinic-exterior.webp',
                     'clinic-exterior'
                   )}
                 </div>
 
-                <div className="col-span-full md:col-span-2">
-                  {renderImageField(
-                    'Social Share Image (OG Image)',
-                    data.ogImage || '',
-                    (val) => updateField('ogImage', val),
-                    'ogImage',
-                    '/assets/clinic-og-image.webp or image URL',
-                    'clinic-og-image'
-                  )}
+                <div className="md:col-span-2 lg:col-span-3 bg-white border border-slate-200 rounded-xl p-4">
+                  <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4">
+                    <label className="text-xs font-bold uppercase text-slate-700 shrink-0">
+                      Logo Alt Description
+                    </label>
+                    <input
+                      type="text"
+                      value={data.logo?.alt || ''}
+                      onChange={e => updateNestedField('logo', 'alt', e.target.value)}
+                      placeholder="Age Reversal Clinics Logo"
+                      className="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-lg text-sm font-medium text-slate-900 focus:outline-none focus:bg-white focus:border-[#003334]"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              {/* Website Link Share Preview Image Section */}
+              <div className="bg-white border border-slate-200 rounded-2xl p-4 sm:p-6 space-y-5 shadow-2xs">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100">
+                  <div>
+                    <span className="text-[10px] font-mono font-bold uppercase text-[#c5a880] tracking-wider block">
+                      Social Link Preview
+                    </span>
+                    <h3 className="text-base font-bold text-[#003334]">
+                      Website Link Share Preview Image
+                    </h3>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-2 shrink-0">
+                    <button
+                      type="button"
+                      onClick={() =>
+                        triggerImageUpload(
+                          async (newUrl, fileName) => {
+                            updateField('ogImage', newUrl);
+                            const nextData: ClinicData = {
+                              ...dataRef.current,
+                              ogImage: newUrl,
+                            };
+                            await persistClinicDataImmediately(
+                              nextData,
+                              `Uploaded link share preview image "${fileName || 'clinic-og-image'}" & synced!`
+                            );
+                          },
+                          'ogImage',
+                          data.ogImage || '',
+                          'clinic-og-image'
+                        )
+                      }
+                      disabled={uploadingTarget === 'ogImage'}
+                      className="px-3.5 py-2 text-xs font-bold uppercase tracking-wider bg-[#003334] hover:bg-[#002627] text-white rounded-lg cursor-pointer transition-colors disabled:opacity-50"
+                    >
+                      {uploadingTarget === 'ogImage' ? 'Uploading...' : '+ Upload Share Image'}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        void persistClinicDataImmediately(
+                          dataRef.current,
+                          'Synced shared link preview image!'
+                        );
+                      }}
+                      className="px-3.5 py-2 text-xs font-bold uppercase tracking-wider bg-[#c5a880] hover:bg-[#b5966d] text-[#003334] rounded-lg cursor-pointer transition-colors"
+                    >
+                      Save &amp; Sync
+                    </button>
+                  </div>
                 </div>
 
-                {/* Clinic Interior Photos (CLINIC_DATA.interiorPhotos) */}
-                <div className="col-span-full pt-4 border-t border-slate-200 space-y-4">
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                    <div>
-                      <span className="text-[10px] font-mono font-bold uppercase text-[#c5a880] tracking-wider">
-                        Canonical Interior Slots (/assets/clinic-interior-*.webp)
+                <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-start">
+                  <div className="md:col-span-7 space-y-4">
+                    {renderImageField(
+                      'Share Image URL',
+                      data.ogImage || '',
+                      (val) => updateField('ogImage', val),
+                      'ogImage',
+                      '/assets/clinic-og-image.webp',
+                      'clinic-og-image'
+                    )}
+
+                    <div className="flex flex-wrap items-center gap-2 pt-1">
+                      <span className="text-[11px] font-bold uppercase text-slate-500 mr-1">
+                        Quick Apply:
                       </span>
-                      <h3 className="text-sm font-bold text-[#003334]">
-                        Clinic Interior Photos ({(data.interiorPhotos || []).length})
-                      </h3>
+                      {data.logo?.full && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const nextUrl = data.logo?.full || '';
+                            updateField('ogImage', nextUrl);
+                            void persistClinicDataImmediately(
+                              { ...dataRef.current, ogImage: nextUrl },
+                              'Updated shared link image to Full Logo!'
+                            );
+                          }}
+                          className="px-2.5 py-1.5 text-[11px] font-bold bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-300 rounded-lg cursor-pointer transition-colors"
+                        >
+                          Full Logo
+                        </button>
+                      )}
+                      {data.logo?.icon && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const nextUrl = data.logo?.icon || '';
+                            updateField('ogImage', nextUrl);
+                            void persistClinicDataImmediately(
+                              { ...dataRef.current, ogImage: nextUrl },
+                              'Updated shared link image to Logo Icon!'
+                            );
+                          }}
+                          className="px-2.5 py-1.5 text-[11px] font-bold bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-300 rounded-lg cursor-pointer transition-colors"
+                        >
+                          Logo Icon
+                        </button>
+                      )}
+                      {data.exteriorPhoto && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const nextUrl = data.exteriorPhoto || '';
+                            updateField('ogImage', nextUrl);
+                            void persistClinicDataImmediately(
+                              { ...dataRef.current, ogImage: nextUrl },
+                              'Updated shared link image to Exterior Photo!'
+                            );
+                          }}
+                          className="px-2.5 py-1.5 text-[11px] font-bold bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-300 rounded-lg cursor-pointer transition-colors"
+                        >
+                          Exterior Photo
+                        </button>
+                      )}
                     </div>
-                    <div className="flex flex-wrap items-center gap-2">
-                      <button
-                        type="button"
-                        onClick={() => openArrayModal('interiorPhotos')}
-                        className="px-3 py-1.5 text-xs font-bold uppercase bg-slate-200 hover:bg-slate-300 text-slate-800 rounded-lg cursor-pointer"
+                  </div>
+
+                  {/* Live Social Share Card Preview */}
+                  <div className="md:col-span-5">
+                    <span className="text-[11px] font-bold uppercase text-slate-600 block mb-1.5">
+                      Link Card Preview
+                    </span>
+                    <div className="bg-slate-50 rounded-xl border border-slate-200 overflow-hidden">
+                      <div className="aspect-[1.91/1] w-full bg-[#0e141b] relative overflow-hidden">
+                        <ClinicImageWithPlaceholder
+                          src={
+                            data.ogImage &&
+                            !data.ogImage.includes('unsplash.com') &&
+                            !data.ogImage.includes('googleusercontent.com')
+                              ? data.ogImage
+                              : ''
+                          }
+                          slotId="clinic-og-image"
+                          alt={`${data.name || 'Age Reversal Clinics'} Social Share Preview`}
+                          logoSize="md"
+                          showBrandText={true}
+                          containerClassName="relative w-full h-full overflow-hidden bg-[#0e141b] flex items-center justify-center"
+                          className="w-full h-full object-cover"
+                        />
+                      </div>
+                      <div className="p-3 bg-white border-t border-slate-100 space-y-0.5">
+                        <div className="text-[10px] font-mono uppercase tracking-wider text-slate-400 truncate">
+                          {(data.canonicalUrl || 'https://agereversalclinics.com').replace(/^https?:\/\//, '')}
+                        </div>
+                        <div className="text-xs font-bold text-slate-900 line-clamp-1">
+                          {data.name || 'Age Reversal Clinics'} | {data.tagline || 'Premier Medical, Surgical & Cosmetic Dermatology'}
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Clinic Interior Photos */}
+              <div className="pt-2 border-t border-slate-200 space-y-4">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                  <div>
+                    <span className="text-[10px] font-mono font-bold uppercase text-[#c5a880] tracking-wider">
+                      Interior Gallery
+                    </span>
+                    <h3 className="text-base font-bold text-[#003334]">
+                      Clinic Interior Photos ({(data.interiorPhotos || []).length})
+                    </h3>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => openArrayModal('interiorPhotos')}
+                      className="px-3 py-1.5 text-xs font-bold uppercase bg-slate-200 hover:bg-slate-300 text-slate-800 rounded-lg cursor-pointer"
+                    >
+                      Manage List
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const currentList = dataRef.current.interiorPhotos || [];
+                        const nextIdx = currentList.length;
+                        const slotId = getClinicSlotId('interior', nextIdx);
+                        triggerImageUpload(
+                          async (newUrl, fileName) => {
+                            const nextPhotos = [...(dataRef.current.interiorPhotos || []), newUrl];
+                            const nextData: ClinicData = {
+                              ...dataRef.current,
+                              interiorPhotos: nextPhotos,
+                            };
+                            await persistClinicDataImmediately(
+                              nextData,
+                              `Uploaded interior photo "${fileName || `#${nextIdx + 1}`}"!`
+                            );
+                          },
+                          `interior_photo_add_${nextIdx}`,
+                          undefined,
+                          slotId
+                        );
+                      }}
+                      disabled={uploadingTarget?.startsWith('interior_photo_')}
+                      className="px-3.5 py-1.5 text-xs font-bold uppercase tracking-wider bg-[#003334] hover:bg-[#002627] text-white rounded-lg cursor-pointer disabled:opacity-50"
+                    >
+                      + Add Interior Photo
+                    </button>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+                  {(data.interiorPhotos || []).map((photoUrl, idx) => {
+                    const slotId = getClinicSlotId('interior', idx);
+                    return (
+                      <div
+                        key={`${slotId}-${idx}`}
+                        className="border border-slate-200 bg-white rounded-xl p-2.5 text-xs flex flex-col justify-between hover:border-slate-300 transition-all"
                       >
-                        Manage List
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          const currentList = dataRef.current.interiorPhotos || [];
-                          const nextIdx = currentList.length;
-                          const slotId = getClinicSlotId('interior', nextIdx);
-                          triggerImageUpload(
-                            async (newUrl, fileName) => {
-                              const nextPhotos = [...(dataRef.current.interiorPhotos || []), newUrl];
+                        <div className="relative">
+                          <AdminSlotThumbnail
+                            src={photoUrl}
+                            slotId={slotId}
+                            alt={`Clinic Interior ${idx + 1}`}
+                            className="w-full h-32"
+                            showStatusLabel={true}
+                          />
+                          <span className="absolute top-2 left-2 px-2 py-0.5 rounded bg-slate-900/75 text-white text-[9px] font-bold uppercase tracking-wider">
+                            INTERIOR #{idx + 1}
+                          </span>
+                        </div>
+
+                        <div className="mt-2.5 pt-2 border-t border-slate-100 flex items-center justify-between gap-2">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              triggerImageUpload(
+                                async (newUrl, fileName) => {
+                                  const currentPhotos = [...(dataRef.current.interiorPhotos || [])];
+                                  currentPhotos[idx] = newUrl;
+                                  const nextData: ClinicData = {
+                                    ...dataRef.current,
+                                    interiorPhotos: currentPhotos,
+                                  };
+                                  await persistClinicDataImmediately(
+                                    nextData,
+                                    `Replaced interior photo #${idx + 1} ("${fileName || slotId}")!`
+                                  );
+                                },
+                                `interior_photo_${idx}`,
+                                photoUrl,
+                                slotId
+                              );
+                            }}
+                            className="text-[10px] uppercase font-bold text-[#003334] hover:underline cursor-pointer"
+                          >
+                            Replace Img
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              const nextPhotos = (dataRef.current.interiorPhotos || []).filter((_, i) => i !== idx);
                               const nextData: ClinicData = {
                                 ...dataRef.current,
                                 interiorPhotos: nextPhotos,
                               };
-                              await persistClinicDataImmediately(
+                              void persistClinicDataImmediately(
                                 nextData,
-                                `Uploaded interior photo "${fileName || `#${nextIdx + 1}`}" & saved permanently to ${newUrl}!`
+                                `Removed interior photo #${idx + 1}!`
                               );
-                            },
-                            `interior_photo_add_${nextIdx}`,
-                            undefined,
-                            slotId
-                          );
+                            }}
+                            className="text-[10px] uppercase font-bold text-rose-600 hover:text-rose-800 cursor-pointer"
+                          >
+                            Remove
+                          </button>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Our Facility — Clinic Gallery Header & Suites */}
+              <div className="pt-2 border-t border-slate-200 space-y-4">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                  <div>
+                    <span className="text-[10px] font-mono font-bold uppercase text-[#c5a880] tracking-wider">
+                      Our Facility
+                    </span>
+                    <h3 className="text-base font-bold text-[#003334]">
+                      Facility Gallery Suites ({activeFacilityGallery.rooms.length})
+                    </h3>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={openNewRoomModal}
+                    className="px-3.5 py-1.5 text-xs font-bold uppercase tracking-wider bg-[#003334] hover:bg-[#002627] text-white rounded-lg cursor-pointer self-start sm:self-auto"
+                  >
+                    + Add Gallery Suite
+                  </button>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div className="space-y-1">
+                    <label className="text-xs font-bold uppercase text-slate-700">Gallery Eyebrow</label>
+                    <input
+                      type="text"
+                      value={activeFacilityGallery.eyebrow || ''}
+                      onChange={e =>
+                        updateFacilityGallery(curr => ({ ...curr, eyebrow: e.target.value }))
+                      }
+                      placeholder="Our Facility"
+                      className="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-sm font-medium text-slate-900 focus:outline-none focus:border-[#003334]"
+                    />
+                  </div>
+
+                  <div className="space-y-1">
+                    <label className="text-xs font-bold uppercase text-slate-700">Gallery Heading</label>
+                    <input
+                      type="text"
+                      value={activeFacilityGallery.heading || ''}
+                      onChange={e =>
+                        updateFacilityGallery(curr => ({ ...curr, heading: e.target.value }))
+                      }
+                      placeholder="Clinic Gallery"
+                      className="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-sm font-medium text-slate-900 focus:outline-none focus:border-[#003334]"
+                    />
+                  </div>
+                </div>
+
+                {renderSeoKeywordsEditor(
+                  'Facility Gallery SEO Keywords',
+                  activeFacilityGallery.seoKeywords || [],
+                  (next) => updateFacilityGallery(curr => ({ ...curr, seoKeywords: next })),
+                  'facility_seo'
+                )}
+
+                {/* Gallery Room Cards */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 pt-1">
+                  {activeFacilityGallery.rooms.map((room, i) => (
+                    <div
+                      key={room.id || i}
+                      className="border border-slate-200 bg-white rounded-xl p-2.5 text-xs flex flex-col justify-between hover:border-slate-300 transition-all"
+                    >
+                      <div>
+                        <div className="relative mb-2">
+                          <AdminSlotThumbnail
+                            src={room.image}
+                            slotId={getClinicSlotId('facility', room.id || i + 1)}
+                            alt={room.imageAlt || room.title}
+                            className="w-full h-32"
+                            showStatusLabel={true}
+                          />
+                          <span className="absolute top-2 left-2 px-2 py-0.5 rounded bg-slate-900/75 text-white text-[9px] font-bold uppercase tracking-wider">
+                            {room.tag || 'SUITE'}
+                          </span>
+                        </div>
+                        <div className="font-bold text-slate-900 text-xs truncate">{room.title}</div>
+                      </div>
+
+                      <div className="mt-2.5 pt-2 border-t border-slate-100 flex items-center justify-between gap-2">
+                        <div className="flex items-center gap-2">
+                          <button
+                            type="button"
+                            onClick={() => openEditRoomModal(i)}
+                            className="px-2 py-1 text-[10px] uppercase font-bold bg-slate-100 hover:bg-slate-200 text-slate-900 rounded cursor-pointer"
+                          >
+                            Edit
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              const roomId = room.id || `room-${i + 1}`;
+                              const slotId = getClinicSlotId('facility', roomId);
+                              triggerImageUpload(
+                                async (newUrl, fileName) => {
+                                  const curr = getSafeFacilityGallery(
+                                    dataRef.current.facilityGallery,
+                                    dataRef.current.interiorPhotos
+                                  );
+                                  const nextRooms = curr.rooms.map((r, idx) =>
+                                    idx === i ? { ...r, id: roomId, image: newUrl } : r
+                                  );
+                                  const nextData: ClinicData = {
+                                    ...dataRef.current,
+                                    facilityGallery: {
+                                      ...curr,
+                                      rooms: nextRooms,
+                                    },
+                                  };
+                                  await persistClinicDataImmediately(
+                                    nextData,
+                                    `Uploaded "${fileName || room.title}"!`
+                                  );
+                                },
+                                `facility_room_${i}`,
+                                room.image,
+                                slotId
+                              );
+                            }}
+                            className="text-[10px] uppercase font-bold text-[#003334] hover:underline cursor-pointer"
+                          >
+                            Replace Img
+                          </button>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => deleteRoom(i)}
+                          className="text-[10px] uppercase font-bold text-rose-600 hover:text-rose-800 cursor-pointer"
+                        >
+                          Delete
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {/* Footer Social Video Showcase */}
+              <div className="pt-2 border-t border-slate-200 space-y-4">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                  <div>
+                    <span className="text-[10px] font-mono font-bold uppercase text-[#c5a880] tracking-wider">
+                      Social Video Showcase
+                    </span>
+                    <h3 className="text-base font-bold text-[#003334]">
+                      Social Video Streams ({(data.socialVideos || []).length})
+                    </h3>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={openNewSocialVideoModal}
+                    className="px-3.5 py-1.5 text-xs font-bold uppercase tracking-wider bg-[#003334] hover:bg-[#002627] text-white rounded-lg cursor-pointer self-start sm:self-auto shrink-0"
+                  >
+                    + Add Social Video
+                  </button>
+                </div>
+
+                {/* Quick Add Bar */}
+                <div className="p-3.5 bg-white border border-slate-200 rounded-xl space-y-2.5">
+                  <div className="grid grid-cols-1 md:grid-cols-12 gap-2.5">
+                    <div className="md:col-span-7">
+                      <input
+                        type="text"
+                        value={quickSocialVideoUrl}
+                        onChange={(e) => setQuickSocialVideoUrl(e.target.value)}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter' && quickSocialVideoUrl.trim()) {
+                            e.preventDefault();
+                            void handleQuickAddSocialVideo();
+                          }
                         }}
-                        disabled={uploadingTarget?.startsWith('interior_photo_')}
-                        className="px-3.5 py-1.5 text-xs font-bold uppercase tracking-wider bg-[#003334] hover:bg-[#002627] text-white rounded-lg cursor-pointer disabled:opacity-50"
+                        placeholder="Paste Instagram, TikTok, YouTube, or MP4 video link..."
+                        className="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-lg text-xs sm:text-sm font-medium text-slate-900 focus:outline-none focus:bg-white focus:border-[#003334]"
+                      />
+                    </div>
+                    <div className="md:col-span-3">
+                      <input
+                        type="text"
+                        value={quickSocialVideoHandle}
+                        onChange={(e) => setQuickSocialVideoHandle(e.target.value)}
+                        placeholder="@handle (optional)"
+                        className="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-lg text-xs sm:text-sm font-medium text-slate-900 focus:outline-none focus:bg-white focus:border-[#003334]"
+                      />
+                    </div>
+                    <div className="md:col-span-2 flex">
+                      <button
+                        type="button"
+                        onClick={() => void handleQuickAddSocialVideo()}
+                        disabled={!quickSocialVideoUrl.trim() || isResolvingSocialVideo}
+                        className="w-full px-3 py-2 bg-[#003334] hover:bg-[#002627] disabled:opacity-50 text-white text-xs font-bold uppercase tracking-wider rounded-lg cursor-pointer transition-colors"
                       >
-                        + Add Interior Photo
+                        {isResolvingSocialVideo ? 'Adding...' : '+ Add Stream'}
                       </button>
                     </div>
                   </div>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
-                    {(data.interiorPhotos || []).map((photoUrl, idx) => {
-                      const slotId = getClinicSlotId('interior', idx);
+                  {/* Live Preview when a URL is typed into Quick Add */}
+                  {quickSocialVideoUrl.trim() && (() => {
+                    const quickParsed = parseSocialVideoUrl(quickSocialVideoUrl.trim());
+                    return (
+                      <div className="mt-2 pt-3 border-t border-slate-200/80 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 bg-slate-50 p-3 rounded-lg border border-teal-200">
+                        <div className="flex items-center gap-3 min-w-0">
+                          <div className="w-16 h-24 rounded-lg overflow-hidden bg-slate-950 border border-slate-300 shrink-0 relative">
+                            {quickParsed.platform === 'instagram' && quickParsed.videoId ? (
+                              <iframe
+                                src={quickParsed.embedPreviewUrl}
+                                title="Instagram Live Stream Preview"
+                                referrerPolicy="strict-origin-when-cross-origin"
+                                allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share"
+                                className="w-full h-full border-0 pointer-events-none"
+                              />
+                            ) : quickParsed.platform === 'youtube' && quickParsed.videoId ? (
+                              <iframe
+                                src={quickParsed.embedPreviewUrl}
+                                title="YouTube Live Stream Preview"
+                                referrerPolicy="strict-origin-when-cross-origin"
+                                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                                className="w-full h-full border-0 pointer-events-none"
+                              />
+                            ) : quickParsed.platform === 'tiktok' && quickParsed.videoId ? (
+                              <iframe
+                                src={quickParsed.embedPreviewUrl}
+                                title="TikTok Live Stream Preview"
+                                referrerPolicy="strict-origin-when-cross-origin"
+                                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                                className="w-full h-full border-0 pointer-events-none"
+                              />
+                            ) : quickParsed.platform === 'video' ? (
+                              <video
+                                src={`${quickParsed.canonicalUrl}#t=0.05,${PREVIEW_LOOP_DURATION_SECONDS}`}
+                                autoPlay
+                                muted
+                                loop
+                                playsInline
+                                preload="metadata"
+                                onTimeUpdate={(e) => {
+                                  if (e.currentTarget.currentTime >= PREVIEW_LOOP_DURATION_SECONDS) {
+                                    e.currentTarget.currentTime = 0;
+                                  }
+                                }}
+                                className="w-full h-full object-cover"
+                              />
+                            ) : (
+                              <div className="w-full h-full flex items-center justify-center text-[9px] text-amber-300 font-bold uppercase text-center p-1">
+                                Short Link
+                              </div>
+                            )}
+                          </div>
+                          <div className="min-w-0">
+                            <span className="inline-flex items-center gap-1 text-[10px] text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200 font-bold uppercase">
+                              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                              Ready ({quickParsed.platform.toUpperCase()})
+                            </span>
+                            <div className="text-xs font-bold text-slate-900 mt-1 truncate">
+                              {quickSocialVideoHandle.trim() || quickParsed.autoHandle || '@agereversalclinics'}
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })()}
+                </div>
+
+                {/* Social Video Cards Grid */}
+                {(data.socialVideos || []).length === 0 ? (
+                  <div className="border border-dashed border-slate-300 bg-white rounded-xl p-6 text-center">
+                    <div className="text-xs font-bold uppercase tracking-wider text-slate-500">
+                      No Social Videos Configured
+                    </div>
+                  </div>
+                ) : (
+                  <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 pt-1">
+                    {(data.socialVideos || []).map((video, vIdx) => {
+                      const parsed = parseSocialVideoUrl(video.videoUrl || '');
+                      const platformLabel = (video.platform || parsed.platform || 'video').toUpperCase();
+                      const effectivePoster = video.posterUrl || parsed.autoPosterUrl || '';
+                      const videoSlotId = getClinicSlotId('social-video', video.id || vIdx + 1);
                       return (
                         <div
-                          key={`${slotId}-${idx}`}
+                          key={video.id || vIdx}
                           className="border border-slate-200 bg-white rounded-xl p-2.5 text-xs flex flex-col justify-between hover:border-slate-300 transition-all"
                         >
                           <div>
-                            <div className="relative mb-2">
-                              <AdminSlotThumbnail
-                                src={photoUrl}
-                                slotId={slotId}
-                                alt={`Clinic Interior ${idx + 1}`}
-                                className="w-full h-28"
-                                showStatusLabel={true}
-                              />
-                              <span className="absolute top-1.5 left-1.5 px-2 py-0.5 rounded bg-slate-900/75 text-white text-[9px] font-bold uppercase tracking-wider">
-                                INTERIOR #{idx + 1}
-                              </span>
-                            </div>
-                            <div className="font-mono font-bold text-slate-800 text-[11px] truncate">
-                              /assets/{slotId}.webp
-                            </div>
-                            <div className="text-[10px] text-slate-500 truncate mt-0.5" title={photoUrl}>
-                              {photoUrl}
-                            </div>
-                          </div>
-
-                          <div className="mt-2.5 pt-2 border-t border-slate-100 flex items-center justify-between gap-2">
-                            <button
-                              type="button"
-                              onClick={() => {
-                                triggerImageUpload(
-                                  async (newUrl, fileName) => {
-                                    const currentPhotos = [...(dataRef.current.interiorPhotos || [])];
-                                    currentPhotos[idx] = newUrl;
-                                    const nextData: ClinicData = {
-                                      ...dataRef.current,
-                                      interiorPhotos: currentPhotos,
-                                    };
-                                    await persistClinicDataImmediately(
-                                      nextData,
-                                      `Replaced interior photo #${idx + 1} ("${fileName || slotId}") & saved permanently to ${newUrl}!`
-                                    );
-                                  },
-                                  `interior_photo_${idx}`,
-                                  photoUrl,
-                                  slotId
-                                );
-                              }}
-                              className="text-[10px] uppercase font-bold text-[#003334] hover:underline cursor-pointer"
-                            >
-                              Replace Img
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => {
-                                const nextPhotos = (dataRef.current.interiorPhotos || []).filter((_, i) => i !== idx);
-                                const nextData: ClinicData = {
-                                  ...dataRef.current,
-                                  interiorPhotos: nextPhotos,
-                                };
-                                void persistClinicDataImmediately(
-                                  nextData,
-                                  `Removed interior photo #${idx + 1} and updated clinicInfo.ts!`
-                                );
-                              }}
-                              className="text-[10px] uppercase font-bold text-rose-600 hover:text-rose-800 cursor-pointer"
-                            >
-                              Remove
-                            </button>
-                          </div>
-                        </div>
-                      );
-                    })}
-                  </div>
-                </div>
-
-                {/* Our Facility — Clinic Gallery Header & SEO */}
-                <div className="col-span-full pt-4 border-t border-slate-200 space-y-4">
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                    <div>
-                      <span className="text-[10px] font-mono font-bold uppercase text-[#c5a880] tracking-wider">
-                        Our Facility — Clinic Gallery
-                      </span>
-                      <h3 className="text-sm font-bold text-[#003334]">
-                        Facility Gallery Suites ({activeFacilityGallery.rooms.length})
-                      </h3>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={openNewRoomModal}
-                      className="px-3.5 py-1.5 text-xs font-bold uppercase tracking-wider bg-[#003334] hover:bg-[#002627] text-white rounded-lg cursor-pointer self-start sm:self-auto"
-                    >
-                      + Add Gallery Suite
-                    </button>
-                  </div>
-
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div className="space-y-1">
-                      <label className="text-xs font-bold uppercase text-slate-700">Gallery Eyebrow</label>
-                      <input
-                        type="text"
-                        value={activeFacilityGallery.eyebrow || ''}
-                        onChange={e =>
-                          updateFacilityGallery(curr => ({ ...curr, eyebrow: e.target.value }))
-                        }
-                        placeholder="Our Facility"
-                        className="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-sm font-medium text-slate-900 focus:outline-none focus:border-[#003334]"
-                      />
-                    </div>
-
-                    <div className="space-y-1">
-                      <label className="text-xs font-bold uppercase text-slate-700">Gallery Heading</label>
-                      <input
-                        type="text"
-                        value={activeFacilityGallery.heading || ''}
-                        onChange={e =>
-                          updateFacilityGallery(curr => ({ ...curr, heading: e.target.value }))
-                        }
-                        placeholder="Clinic Gallery"
-                        className="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-sm font-medium text-slate-900 focus:outline-none focus:border-[#003334]"
-                      />
-                    </div>
-                  </div>
-
-                  {renderSeoKeywordsEditor(
-                    'Facility Gallery SEO Keywords',
-                    activeFacilityGallery.seoKeywords || [],
-                    (next) => updateFacilityGallery(curr => ({ ...curr, seoKeywords: next })),
-                    'facility_seo'
-                  )}
-
-                  {/* Gallery Room Cards */}
-                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 pt-1">
-                    {activeFacilityGallery.rooms.map((room, i) => (
-                      <div
-                        key={room.id || i}
-                        className="border border-slate-200 bg-white rounded-xl p-2.5 text-xs flex flex-col justify-between hover:border-slate-300 transition-all"
-                      >
-                        <div>
-                          <div className="relative mb-2">
-                            <AdminSlotThumbnail
-                              src={room.image}
-                              slotId={getClinicSlotId('facility', room.id || i + 1)}
-                              alt={room.imageAlt || room.title}
-                              className="w-full h-28"
-                              showStatusLabel={true}
-                            />
-                            <span className="absolute top-1.5 left-1.5 px-2 py-0.5 rounded bg-slate-900/75 text-white text-[9px] font-bold uppercase tracking-wider">
-                              {room.tag || 'SUITE'}
-                            </span>
-                          </div>
-                          <div className="font-bold text-slate-900 text-xs truncate">{room.title}</div>
-                          <div className="text-[10px] text-slate-500 truncate mt-0.5" title={room.imageAlt || room.image}>
-                            {room.imageAlt || room.image}
-                          </div>
-                        </div>
-
-                        <div className="mt-2.5 pt-2 border-t border-slate-100 flex items-center justify-between gap-2">
-                          <div className="flex items-center gap-2">
-                            <button
-                              type="button"
-                              onClick={() => openEditRoomModal(i)}
-                              className="px-2 py-1 text-[10px] uppercase font-bold bg-slate-100 hover:bg-slate-200 text-slate-900 rounded cursor-pointer"
-                            >
-                              Edit
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => {
-                                const roomId = room.id || `room-${i + 1}`;
-                                const slotId = getClinicSlotId('facility', roomId);
-                                triggerImageUpload(
-                                  async (newUrl, fileName) => {
-                                    const curr = getSafeFacilityGallery(
-                                      dataRef.current.facilityGallery,
-                                      dataRef.current.interiorPhotos
-                                    );
-                                    const nextRooms = curr.rooms.map((r, idx) =>
-                                      idx === i ? { ...r, id: roomId, image: newUrl } : r
-                                    );
-                                    const nextData: ClinicData = {
-                                      ...dataRef.current,
-                                      facilityGallery: {
-                                        ...curr,
-                                        rooms: nextRooms,
-                                      },
-                                    };
-                                    await persistClinicDataImmediately(
-                                      nextData,
-                                      `Uploaded "${fileName || room.title}" & saved permanently to ${newUrl}!`
-                                    );
-                                  },
-                                  `facility_room_${i}`,
-                                  room.image,
-                                  slotId
-                                );
-                              }}
-                              className="text-[10px] uppercase font-bold text-[#003334] hover:underline cursor-pointer"
-                            >
-                              Replace Img
-                            </button>
-                          </div>
-                          <button
-                            type="button"
-                            onClick={() => deleteRoom(i)}
-                            className="text-[10px] uppercase font-bold text-rose-600 hover:text-rose-800 cursor-pointer"
-                          >
-                            Delete
-                          </button>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-
-                {/* Footer Social Video Showcase — Instagram, TikTok & YouTube Streams (CLINIC_DATA.socialVideos) */}
-                <div className="col-span-full pt-6 border-t border-slate-200 space-y-4">
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                    <div>
-                      <span className="text-[10px] font-mono font-bold uppercase text-[#c5a880] tracking-wider">
-                        Footer Social Video Showcase (CLINIC_DATA.socialVideos)
-                      </span>
-                      <h3 className="text-sm font-bold text-[#003334]">
-                        Instagram, TikTok &amp; YouTube Video Streams ({(data.socialVideos || []).length})
-                      </h3>
-                      <p className="text-xs text-slate-500 mt-0.5">
-                        Paste an Instagram Reel/Post link, TikTok link, YouTube Shorts/Watch link, raw &lt;iframe&gt; embed code, or Cloudflare R2 MP4 URL.
-                      </p>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={openNewSocialVideoModal}
-                      className="px-3.5 py-1.5 text-xs font-bold uppercase tracking-wider bg-[#003334] hover:bg-[#002627] text-white rounded-lg cursor-pointer self-start sm:self-auto shrink-0"
-                    >
-                      + Add Social Video
-                    </button>
-                  </div>
-
-                  {/* Quick Paste Bar for Instagram / TikTok / YouTube URLs or Embed Codes */}
-                  <div className="p-3.5 bg-slate-100/80 border border-slate-200 rounded-xl space-y-2.5">
-                    <div className="text-[11px] font-bold uppercase text-slate-700">
-                      Quick Add Instagram Reel, TikTok, YouTube URL, or &lt;iframe&gt; Embed Code
-                    </div>
-                    <div className="grid grid-cols-1 md:grid-cols-12 gap-2.5">
-                      <div className="md:col-span-7">
-                        <input
-                          type="text"
-                          value={quickSocialVideoUrl}
-                          onChange={(e) => setQuickSocialVideoUrl(e.target.value)}
-                          onKeyDown={(e) => {
-                            if (e.key === 'Enter' && quickSocialVideoUrl.trim()) {
-                              e.preventDefault();
-                              void handleQuickAddSocialVideo();
-                            }
-                          }}
-                          placeholder="Paste Instagram Reel (instagram.com/reel/...), TikTok, YouTube Shorts, or <iframe> code..."
-                          className="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs sm:text-sm font-medium text-slate-900 focus:outline-none focus:border-[#003334]"
-                        />
-                      </div>
-                      <div className="md:col-span-3">
-                        <input
-                          type="text"
-                          value={quickSocialVideoHandle}
-                          onChange={(e) => setQuickSocialVideoHandle(e.target.value)}
-                          placeholder="@handle (optional, auto-detected)"
-                          className="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs sm:text-sm font-medium text-slate-900 focus:outline-none focus:border-[#003334]"
-                        />
-                      </div>
-                      <div className="md:col-span-2 flex">
-                        <button
-                          type="button"
-                          onClick={() => void handleQuickAddSocialVideo()}
-                          disabled={!quickSocialVideoUrl.trim() || isResolvingSocialVideo}
-                          className="w-full px-3 py-2 bg-[#003334] hover:bg-[#002627] disabled:opacity-50 text-white text-xs font-bold uppercase tracking-wider rounded-lg cursor-pointer transition-colors"
-                        >
-                          {isResolvingSocialVideo ? 'Adding...' : '+ Add Stream'}
-                        </button>
-                      </div>
-                    </div>
-                    <div className="text-[11px] text-slate-500">
-                      Supports <strong>Instagram Reels &amp; Posts</strong> (`instagram.com/reel/...` or `instagram.com/p/...`), <strong>TikTok</strong> (`tiktok.com/@.../video/...`), <strong>YouTube Shorts &amp; Videos</strong> (`youtube.com/shorts/...`), raw <strong>&lt;iframe&gt; / Embed Codes</strong>, or <strong>Cloudflare R2 `.mp4`</strong> links. You do not need to manually write an iframe — just paste the post link!
-                    </div>
-
-                    {/* Live Preview when a URL is typed into Quick Add before clicking + Add Stream */}
-                    {quickSocialVideoUrl.trim() && (() => {
-                      const quickParsed = parseSocialVideoUrl(quickSocialVideoUrl.trim());
-                      return (
-                        <div className="mt-2 pt-3 border-t border-slate-200/80 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 bg-white p-3 rounded-lg border border-teal-200">
-                          <div className="flex items-center gap-3 min-w-0">
-                            <div className="w-20 h-28 rounded-lg overflow-hidden bg-slate-950 border border-slate-300 shrink-0 relative">
-                              {quickParsed.platform === 'instagram' && quickParsed.videoId ? (
+                            <div className="relative mb-2 w-full h-52 rounded-lg overflow-hidden bg-slate-950 border border-slate-200">
+                              {effectivePoster && (
+                                <img
+                                  src={effectivePoster}
+                                  alt={video.title || video.handle || `Social Video ${vIdx + 1}`}
+                                  className="absolute inset-0 w-full h-full object-cover opacity-80"
+                                />
+                              )}
+                              {parsed.platform === 'instagram' && parsed.videoId ? (
                                 <iframe
-                                  src={quickParsed.embedPreviewUrl}
-                                  title="Instagram Live Stream Preview"
+                                  src={parsed.embedPreviewUrl}
+                                  title={video.title || `Instagram Stream ${vIdx + 1}`}
                                   referrerPolicy="strict-origin-when-cross-origin"
                                   allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share"
-                                  className="w-full h-full border-0 pointer-events-none"
+                                  allowFullScreen
+                                  className="relative z-10 w-full h-full border-0"
                                 />
-                              ) : quickParsed.platform === 'youtube' && quickParsed.videoId ? (
+                              ) : parsed.platform === 'youtube' && parsed.videoId ? (
                                 <iframe
-                                  src={quickParsed.embedPreviewUrl}
-                                  title="YouTube Live Stream Preview"
+                                  src={parsed.embedPreviewUrl}
+                                  title={video.title || `YouTube Stream ${vIdx + 1}`}
                                   referrerPolicy="strict-origin-when-cross-origin"
                                   allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                                  className="w-full h-full border-0 pointer-events-none"
+                                  allowFullScreen
+                                  className="relative z-10 w-full h-full border-0"
                                 />
-                              ) : quickParsed.platform === 'tiktok' && quickParsed.videoId ? (
+                              ) : parsed.platform === 'tiktok' && parsed.videoId ? (
                                 <iframe
-                                  src={quickParsed.embedPreviewUrl}
-                                  title="TikTok Live Stream Preview"
+                                  src={parsed.embedPreviewUrl}
+                                  title={video.title || `TikTok Stream ${vIdx + 1}`}
                                   referrerPolicy="strict-origin-when-cross-origin"
-                                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                                  className="w-full h-full border-0 pointer-events-none"
+                                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; fullscreen; gyroscope; picture-in-picture"
+                                  allowFullScreen
+                                  className="relative z-10 w-full h-full border-0"
                                 />
-                              ) : quickParsed.platform === 'video' ? (
+                              ) : parsed.platform === 'video' && video.videoUrl ? (
                                 <video
-                                  src={`${quickParsed.canonicalUrl}#t=0.05,${PREVIEW_LOOP_DURATION_SECONDS}`}
+                                  src={`${parsed.canonicalUrl}#t=0.05,${PREVIEW_LOOP_DURATION_SECONDS}`}
+                                  poster={effectivePoster || undefined}
                                   autoPlay
                                   muted
                                   loop
@@ -2276,204 +2499,91 @@ export default function ClinicDataManager() {
                                       e.currentTarget.currentTime = 0;
                                     }
                                   }}
-                                  className="w-full h-full object-cover"
+                                  className="relative z-10 w-full h-full object-cover"
                                 />
                               ) : (
-                                <div className="w-full h-full flex items-center justify-center text-[9px] text-amber-300 font-bold uppercase text-center p-1">
-                                  Click + Add Stream to resolve short link
+                                <div className="relative z-10 w-full h-full flex flex-col items-center justify-center p-3 text-center text-white/80">
+                                  <span className="text-[11px] font-bold uppercase text-amber-300">
+                                    Short Link Added
+                                  </span>
                                 </div>
                               )}
-                            </div>
-                            <div className="min-w-0">
-                              <span className="inline-flex items-center gap-1 text-[10px] text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200 font-bold uppercase">
-                                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                                Ready to Add ({quickParsed.platform.toUpperCase()} &middot; 1st-Frame Thumbnail + 5s Loop)
+                              <span
+                                className={`absolute top-2 left-2 z-20 px-2 py-0.5 rounded text-white text-[9px] font-bold uppercase tracking-wider pointer-events-none ${
+                                  platformLabel === 'INSTAGRAM'
+                                    ? 'bg-gradient-to-r from-purple-600 via-pink-600 to-amber-500'
+                                    : platformLabel === 'TIKTOK'
+                                    ? 'bg-black/85 border border-white/20'
+                                    : platformLabel === 'YOUTUBE'
+                                    ? 'bg-rose-600/90'
+                                    : 'bg-slate-900/80'
+                                }`}
+                              >
+                                {platformLabel} #{vIdx + 1}
                               </span>
-                              <div className="text-xs font-bold text-slate-900 mt-1 truncate">
-                                {quickSocialVideoHandle.trim() || quickParsed.autoHandle || '@agereversalclinics'}
-                              </div>
-                              <div className="text-[11px] text-slate-500 truncate max-w-md">
-                                Click <strong>+ Add Stream</strong> (or <strong>Save to clinicInfo.ts</strong>) to auto-generate the 1st-frame thumbnail and publish with the 5s preview loop.
-                              </div>
                             </div>
+                            <div className="font-bold text-slate-900 text-xs truncate">
+                              {video.handle || parsed.autoHandle || '@agereversalclinics'}
+                            </div>
+                            {video.title && (
+                              <div className="text-[11px] text-slate-500 truncate mt-0.5" title={video.title}>
+                                {video.title}
+                              </div>
+                            )}
+                          </div>
+
+                          <div className="mt-2.5 pt-2 border-t border-slate-100 flex items-center justify-between gap-2">
+                            <div className="flex items-center gap-2">
+                              <button
+                                type="button"
+                                onClick={() => openEditSocialVideoModal(vIdx)}
+                                className="px-2 py-1 text-[10px] uppercase font-bold bg-slate-100 hover:bg-slate-200 text-slate-900 rounded cursor-pointer"
+                              >
+                                Edit URL
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  triggerImageUpload(
+                                    async (newUrl, fileName) => {
+                                      const currentVideos = [...(dataRef.current.socialVideos || [])];
+                                      currentVideos[vIdx] = {
+                                        ...currentVideos[vIdx],
+                                        id: video.id || `social-video-${vIdx + 1}`,
+                                        posterUrl: newUrl,
+                                      };
+                                      const nextData: ClinicData = {
+                                        ...dataRef.current,
+                                        socialVideos: currentVideos,
+                                      };
+                                      await persistClinicDataImmediately(
+                                        nextData,
+                                        `Uploaded cover thumbnail "${fileName || video.handle}"!`
+                                      );
+                                    },
+                                    `social_video_cover_${vIdx}`,
+                                    video.posterUrl,
+                                    videoSlotId
+                                  );
+                                }}
+                                className="text-[10px] uppercase font-bold text-[#003334] hover:underline cursor-pointer"
+                              >
+                                Cover Img
+                              </button>
+                            </div>
+                            <button
+                              type="button"
+                              onClick={() => deleteSocialVideo(vIdx)}
+                              className="text-[10px] uppercase font-bold text-rose-600 hover:text-rose-800 cursor-pointer"
+                            >
+                              Delete
+                            </button>
                           </div>
                         </div>
                       );
-                    })()}
+                    })}
                   </div>
-
-                  {/* Social Video Cards Grid */}
-                  {(data.socialVideos || []).length === 0 ? (
-                    <div className="border border-dashed border-slate-300 bg-white rounded-xl p-6 text-center space-y-2">
-                      <div className="text-xs font-bold uppercase tracking-wider text-slate-600">
-                        No Social Showcase Videos Configured Yet
-                      </div>
-                      <p className="text-xs text-slate-500 max-w-md mx-auto">
-                        Paste your Instagram Reel, TikTok, YouTube, or Cloudflare R2 video links above and click <strong>+ Add Stream</strong> to auto-generate a 1st-frame thumbnail and 5s preview loop.
-                      </p>
-                    </div>
-                  ) : (
-                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 pt-1">
-                      {(data.socialVideos || []).map((video, vIdx) => {
-                        const parsed = parseSocialVideoUrl(video.videoUrl || '');
-                        const platformLabel = (video.platform || parsed.platform || 'video').toUpperCase();
-                        const effectivePoster = video.posterUrl || parsed.autoPosterUrl || '';
-                        const videoSlotId = getClinicSlotId('social-video', video.id || vIdx + 1);
-                        return (
-                          <div
-                            key={video.id || vIdx}
-                            className="border border-slate-200 bg-white rounded-xl p-2.5 text-xs flex flex-col justify-between hover:border-slate-300 transition-all"
-                          >
-                            <div>
-                              {/* Live Direct Video Stream Preview inside Admin Visual Assets Card */}
-                              <div className="relative mb-2 w-full h-56 rounded-lg overflow-hidden bg-slate-950 border border-slate-200">
-                                {effectivePoster && (
-                                  <img
-                                    src={effectivePoster}
-                                    alt={video.title || video.handle || `Social Video ${vIdx + 1}`}
-                                    className="absolute inset-0 w-full h-full object-cover opacity-80"
-                                  />
-                                )}
-                                {parsed.platform === 'instagram' && parsed.videoId ? (
-                                  <iframe
-                                    src={parsed.embedPreviewUrl}
-                                    title={video.title || `Instagram Stream ${vIdx + 1}`}
-                                    referrerPolicy="strict-origin-when-cross-origin"
-                                    allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share"
-                                    allowFullScreen
-                                    className="relative z-10 w-full h-full border-0"
-                                  />
-                                ) : parsed.platform === 'youtube' && parsed.videoId ? (
-                                  <iframe
-                                    src={parsed.embedPreviewUrl}
-                                    title={video.title || `YouTube Stream ${vIdx + 1}`}
-                                    referrerPolicy="strict-origin-when-cross-origin"
-                                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                                    allowFullScreen
-                                    className="relative z-10 w-full h-full border-0"
-                                  />
-                                ) : parsed.platform === 'tiktok' && parsed.videoId ? (
-                                  <iframe
-                                    src={parsed.embedPreviewUrl}
-                                    title={video.title || `TikTok Stream ${vIdx + 1}`}
-                                    referrerPolicy="strict-origin-when-cross-origin"
-                                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; fullscreen; gyroscope; picture-in-picture"
-                                    allowFullScreen
-                                    className="relative z-10 w-full h-full border-0"
-                                  />
-                                ) : parsed.platform === 'video' && video.videoUrl ? (
-                                  <video
-                                    src={`${parsed.canonicalUrl}#t=0.05,${PREVIEW_LOOP_DURATION_SECONDS}`}
-                                    poster={effectivePoster || undefined}
-                                    autoPlay
-                                    muted
-                                    loop
-                                    playsInline
-                                    preload="metadata"
-                                    onTimeUpdate={(e) => {
-                                      if (e.currentTarget.currentTime >= PREVIEW_LOOP_DURATION_SECONDS) {
-                                        e.currentTarget.currentTime = 0;
-                                      }
-                                    }}
-                                    className="relative z-10 w-full h-full object-cover"
-                                  />
-                                ) : (
-                                  <div className="relative z-10 w-full h-full flex flex-col items-center justify-center p-3 text-center text-white/80">
-                                    <span className="text-[11px] font-bold uppercase text-amber-300">
-                                      Short Link Added
-                                    </span>
-                                    <span className="text-[10px] text-white/60 mt-1">
-                                      Click &ldquo;Edit URL&rdquo; &rarr; &ldquo;Auto-Fetch Details&rdquo; to resolve stream ID
-                                    </span>
-                                  </div>
-                                )}
-                                <span
-                                  className={`absolute top-1.5 left-1.5 z-20 px-2 py-0.5 rounded text-white text-[9px] font-bold uppercase tracking-wider pointer-events-none ${
-                                    platformLabel === 'INSTAGRAM'
-                                      ? 'bg-gradient-to-r from-purple-600 via-pink-600 to-amber-500'
-                                      : platformLabel === 'TIKTOK'
-                                      ? 'bg-black/85 border border-white/20'
-                                      : platformLabel === 'YOUTUBE'
-                                      ? 'bg-rose-600/90'
-                                      : 'bg-slate-900/80'
-                                  }`}
-                                >
-                                  {platformLabel} #{vIdx + 1}
-                                </span>
-                                <span className="absolute bottom-1.5 right-1.5 z-20 inline-flex items-center gap-1 px-2 py-0.5 rounded bg-emerald-950/90 border border-emerald-500/40 text-emerald-300 text-[9px] font-bold uppercase pointer-events-none">
-                                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                                  Direct Stream
-                                </span>
-                              </div>
-                              <div className="font-bold text-slate-900 text-xs truncate">
-                                {video.handle || parsed.autoHandle || '@agereversalclinics'}
-                              </div>
-                              {video.title && (
-                                <div className="text-[11px] text-slate-600 truncate mt-0.5" title={video.title}>
-                                  {video.title}
-                                </div>
-                              )}
-                              <div
-                                className="text-[10px] font-mono text-slate-400 truncate mt-0.5"
-                                title={video.videoUrl}
-                              >
-                                {video.videoUrl}
-                              </div>
-                            </div>
-
-                            <div className="mt-2.5 pt-2 border-t border-slate-100 flex items-center justify-between gap-2">
-                              <div className="flex items-center gap-2">
-                                <button
-                                  type="button"
-                                  onClick={() => openEditSocialVideoModal(vIdx)}
-                                  className="px-2 py-1 text-[10px] uppercase font-bold bg-slate-100 hover:bg-slate-200 text-slate-900 rounded cursor-pointer"
-                                >
-                                  Edit URL
-                                </button>
-                                <button
-                                  type="button"
-                                  onClick={() => {
-                                    triggerImageUpload(
-                                      async (newUrl, fileName) => {
-                                        const currentVideos = [...(dataRef.current.socialVideos || [])];
-                                        currentVideos[vIdx] = {
-                                          ...currentVideos[vIdx],
-                                          id: video.id || `social-video-${vIdx + 1}`,
-                                          posterUrl: newUrl,
-                                        };
-                                        const nextData: ClinicData = {
-                                          ...dataRef.current,
-                                          socialVideos: currentVideos,
-                                        };
-                                        await persistClinicDataImmediately(
-                                          nextData,
-                                          `Uploaded cover thumbnail "${fileName || video.handle}" & saved to ${newUrl}!`
-                                        );
-                                      },
-                                      `social_video_cover_${vIdx}`,
-                                      video.posterUrl,
-                                      videoSlotId
-                                    );
-                                  }}
-                                  className="text-[10px] uppercase font-bold text-[#003334] hover:underline cursor-pointer"
-                                >
-                                  Cover Img
-                                </button>
-                              </div>
-                              <button
-                                type="button"
-                                onClick={() => deleteSocialVideo(vIdx)}
-                                className="text-[10px] uppercase font-bold text-rose-600 hover:text-rose-800 cursor-pointer"
-                              >
-                                Delete
-                              </button>
-                            </div>
-                          </div>
-                        );
-                      })}
-                    </div>
-                  )}
-                </div>
+                )}
               </div>
             </section>
           );

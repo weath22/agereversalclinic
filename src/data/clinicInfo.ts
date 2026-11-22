@@ -53,6 +53,7 @@ export interface ClinicAwardItem {
   title: string;
   year: string;
   organization: string;
+  iconName?: string;
   imageUrl?: string;
 }
 
@@ -148,10 +149,11 @@ export interface ClinicAccreditationsSection {
 export interface ClinicSocialVideoItem {
   id: string;
   videoUrl: string;
+  socialPostUrl?: string;
   handle?: string;
   title?: string;
   posterUrl?: string;
-  platform?: 'tiktok' | 'youtube' | 'video';
+  platform?: 'instagram' | 'tiktok' | 'youtube' | 'video';
 }
 
 export interface ClinicData {
@@ -228,13 +230,13 @@ export const CLINIC_DATA: ClinicData = {
     "Medical aesthetics UK",
     "Aesthetic clinics UK"
   ],
-  "ogImage": "/assets/clinic-og-image.webp?v=1793630162556",
+  "ogImage": "/assets/clinic-og-image.webp?v=1795349973781",
   "logo": {
     "icon": "/assets/clinic-logo-icon.webp?v=1793675846495",
     "alt": "Age Reversal Clinics Logo",
     "full": "/assets/clinic-logo-full.webp?v=1793675866633"
   },
-  "exteriorPhoto": "/assets/clinic-exterior.webp?v=1793630162480",
+  "exteriorPhoto": "/assets/clinic-exterior.webp?v=1795349993968",
   "interiorPhotos": [
     "/assets/clinic-interior-0.webp?v=1793630162340"
   ],

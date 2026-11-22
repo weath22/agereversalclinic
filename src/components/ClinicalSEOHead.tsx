@@ -96,27 +96,43 @@ export default function ClinicalSEOHead({
       ? `${customTitle} | ${clinicData.name}`
       : `${clinicData.name} | ${clinicData.tagline}`;
 
+    const cleanSocialImg = (rawUrl?: string): string => {
+      const val = (rawUrl || '').trim();
+      if (!val || val.includes('unsplash.com') || val.includes('googleusercontent.com')) {
+        return '';
+      }
+      if (val.startsWith('/') && typeof window !== 'undefined' && window.location?.origin) {
+        return `${window.location.origin}${val}`;
+      }
+      return val;
+    };
+
     let pageDescription = customDescription || clinicData.metaDescription;
     let pageImage =
-      customImage ||
-      clinicData.ogImage ||
-      clinicData.exteriorPhoto ||
-      clinicData.logo?.full ||
-      clinicData.logo?.icon;
+      cleanSocialImg(customImage) ||
+      cleanSocialImg(clinicData.ogImage) ||
+      cleanSocialImg(clinicData.logo?.full) ||
+      cleanSocialImg(clinicData.logo?.icon) ||
+      cleanSocialImg(clinicData.exteriorPhoto) ||
+      (typeof window !== 'undefined' && window.location?.origin
+        ? `${window.location.origin}/assets/clinic-og-image.webp`
+        : '/assets/clinic-og-image.webp');
     let pageUrl = `${clinicData.canonicalUrl}${canonicalPath}`;
     let ogType = productData ? 'product' : articleData ? 'article' : 'website';
 
     if (productData) {
       pageTitle = `${productData.name} | ${productData.brand || productData.range} | ${clinicData.name}`;
       pageDescription = `${productData.description} Active Ingredients: ${productData.keyIngredients?.slice(0, 3).join(', ')}. Volume: ${productData.volume || 'Standard'}. Price: £${productData.price.toFixed(2)}`;
-      pageImage = productData.image;
+      const cleanProdImg = cleanSocialImg(productData.image);
+      if (cleanProdImg) pageImage = cleanProdImg;
       pageUrl = `${clinicData.canonicalUrl}/#product-${productData.id}`;
     }
 
     if (treatmentData) {
       pageTitle = `${treatmentData.title} | ${treatmentData.category} | ${clinicData.name}`;
       pageDescription = `${treatmentData.description} Starting from ${treatmentData.price || '£250'}. Harley Street clinical excellence and bespoke recovery protocols.`;
-      if (treatmentData.imageUrl) pageImage = treatmentData.imageUrl;
+      const cleanTreatImg = cleanSocialImg(treatmentData.imageUrl);
+      if (cleanTreatImg) pageImage = cleanTreatImg;
       pageUrl = `${clinicData.canonicalUrl}/#treatment-${treatmentData.id}`;
     }
 

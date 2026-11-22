@@ -12,6 +12,7 @@ import {
   fetchRemoteTreatmentTaxonomy,
   getTreatmentPricingData,
   fetchRemoteTreatmentPricingData,
+  loadSiteCustomizations,
 } from '../lib/adminStore';
 import {
   TreatmentTaxonomyGroup,
@@ -20,9 +21,28 @@ import {
   doesTreatmentMatchBranch,
   doesTreatmentMatchSubOptions,
 } from '../data/treatmentPricing';
+import { getTreatmentImagePath } from '../utils/treatmentImageHelper';
 import { useCart } from '../context/CartContext';
 import { useTreatmentCart } from '../context/TreatmentCartContext';
 import { ClinicImageWithPlaceholder } from './common/ClinicImageWithPlaceholder';
+
+function cleanNonDummyImageUrl(rawUrl?: string): string {
+  const url = (rawUrl || '').trim();
+  if (!url) return '';
+  if (url.includes('unsplash.com') || url.includes('googleusercontent.com')) {
+    return '';
+  }
+  return url;
+}
+
+function normalizeLookupSlug(val?: string): string {
+  return (val || '')
+    .toLowerCase()
+    .trim()
+    .replace(/&/g, 'and')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+}
 
 interface HeaderProps {
   onBookClick: (serviceName?: string) => void;
@@ -37,10 +57,19 @@ interface HeaderProps {
   onReviewsClick?: () => void;
 }
 
+interface MegaTreatmentItem {
+  id: string;
+  title: string;
+  label: string;
+  imageUrl: string;
+  fallbackImageUrl?: string;
+}
+
 interface MegaColumn {
   id?: string;
   title: string;
-  items: string[];
+  imageUrl: string;
+  items: MegaTreatmentItem[];
 }
 
 interface NavItem {
@@ -57,15 +86,6 @@ interface NavItem {
   megaColumns?: MegaColumn[];
   procedures?: { name: string; desc?: string; id?: string; categoryFilter?: string }[];
 }
-
-const BRANCH_PREVIEW_IMAGES: Record<string, string> = {
-  'face-injectables': 'https://images.unsplash.com/photo-1616394584738-fc6e612e71b9?auto=format&fit=crop&w=400&q=80',
-  'body-sculpting': 'https://images.unsplash.com/photo-1544367567-0f2fcb009e0b?auto=format&fit=crop&w=400&q=80',
-  'advanced-facials': 'https://images.unsplash.com/photo-1570172619644-dfd03ed5d881?auto=format&fit=crop&w=400&q=80',
-  'hair-beauty': 'https://images.unsplash.com/photo-1560066984-138dadb4c035?auto=format&fit=crop&w=400&q=80',
-  'iv-drips-wellness': 'https://images.unsplash.com/photo-1584515979956-d9f6e5d09982?auto=format&fit=crop&w=400&q=80',
-  'iv-wellness': 'https://images.unsplash.com/photo-1584515979956-d9f6e5d09982?auto=format&fit=crop&w=400&q=80',
-};
 
 export default function Header({
   onBookClick,
@@ -86,6 +106,11 @@ export default function Header({
   const [isScrolled, setIsScrolled] = useState(false);
   const [isVisible, setIsVisible] = useState(true);
   const [hoveredItem, setHoveredItem] = useState<string | null>(null);
+  const [hoveredMegaPreview, setHoveredMegaPreview] = useState<{
+    src: string;
+    fallbackSrc?: string;
+    label: string;
+  } | null>(null);
   const [clinicData, setClinicData] = useState<ClinicData>(() => getClinicData());
   const [masterServices, setMasterServices] = useState<SpecialistArea[]>(() => getMasterServices());
   const [taxonomy, setTaxonomy] = useState<TreatmentTaxonomyGroup[]>(() => getTreatmentTaxonomy());
@@ -95,7 +120,18 @@ export default function Header({
   const lastScrollY = useRef(0);
 
   useEffect(() => {
+    setHoveredMegaPreview(null);
+  }, [hoveredItem]);
+
+  useEffect(() => {
     setClinicData(getClinicData());
+    loadSiteCustomizations()
+      .then(() => {
+        setMasterServices(getMasterServices());
+        setTaxonomy(getTreatmentTaxonomy());
+        setTreatmentCards(getTreatmentPricingData().map(projectTreatmentCardSummary));
+      })
+      .catch(() => {});
     fetchRemoteClinicData().then((remote) => {
       if (remote) setClinicData(remote);
     });
@@ -173,19 +209,58 @@ export default function Header({
       );
 
       const megaColumns: MegaColumn[] = (branch.subGroups || []).map((sub) => {
+        const subIdSlug = normalizeLookupSlug(sub.id);
+        const subNameSlug = normalizeLookupSlug(sub.name);
+
+        // Match this sub-group to its service entry in "Services & Branches" (masterServices)
+        const matchedService = masterServices.find((s) => {
+          const sIdSlug = normalizeLookupSlug(s.id);
+          const sTitleSlug = normalizeLookupSlug(s.title);
+          return (
+            s.id.toLowerCase() === (sub.id || '').toLowerCase() ||
+            s.title.toLowerCase() === (sub.name || '').toLowerCase() ||
+            sIdSlug === subIdSlug ||
+            sTitleSlug === subNameSlug ||
+            sIdSlug === subNameSlug ||
+            sTitleSlug === subIdSlug
+          );
+        });
+
+        const subGroupServiceImage = cleanNonDummyImageUrl(
+          matchedService?.image || matchedService?.coverMedia?.url
+        );
+
         const subTreatments = branchTreatments.filter((t) =>
           doesTreatmentMatchSubOptions(t, [sub.id, sub.name], branch.name, taxonomy)
         );
-        const formattedItems = subTreatments.map((t) => {
+        const formattedItems: MegaTreatmentItem[] = subTreatments.map((t) => {
           const currency = t.currency || '£';
           const priceSuffix =
             typeof t.startingPrice === 'number' ? ` (${currency}${t.startingPrice})` : '';
-          return `${t.title}${priceSuffix}`;
+
+          // Resolve treatment pricing card image using the same rules as PricingCard.tsx
+          const customCardImg = cleanNonDummyImageUrl(t.image || t.coverMedia?.url);
+          const predictableCardPath = getTreatmentImagePath(t.id, undefined, t.updatedAt);
+          const primaryCardSrc =
+            customCardImg && !customCardImg.startsWith('/assets/treatments/')
+              ? customCardImg
+              : predictableCardPath;
+          const fallbackCardSrc =
+            primaryCardSrc === predictableCardPath ? customCardImg : predictableCardPath;
+
+          return {
+            id: t.id,
+            title: t.title,
+            label: `${t.title}${priceSuffix}`,
+            imageUrl: primaryCardSrc,
+            fallbackImageUrl: fallbackCardSrc || undefined,
+          };
         });
 
         return {
           id: sub.id,
           title: sub.name,
+          imageUrl: subGroupServiceImage,
           items: formattedItems,
         };
       });
@@ -210,6 +285,9 @@ export default function Header({
         lowerBranchName === 'hair & beauty' ||
         lowerBranchName === 'beauty';
 
+      // Default branch preview: first subgroup's service image (or '' so the brand logo placeholder displays, never a dummy image)
+      const defaultBranchServiceImage = megaColumns[0]?.imageUrl || '';
+
       return {
         name: branch.name,
         desktopName,
@@ -219,9 +297,7 @@ export default function Header({
         isMega: true,
         hideOnDesktop: isIvDripsBranch,
         hideBelow1230: isAdvancedFacialsOrBeauty,
-        imageUrl:
-          BRANCH_PREVIEW_IMAGES[branch.id] ||
-          'https://images.unsplash.com/photo-1570172619644-dfd03ed5d881?auto=format&fit=crop&w=400&q=80',
+        imageUrl: defaultBranchServiceImage,
         megaColumns,
       };
     });
@@ -272,7 +348,7 @@ export default function Header({
       ...dynamicBranchNavItems,
       ...staticTailItems,
     ];
-  }, [taxonomy, treatmentCards]);
+  }, [taxonomy, treatmentCards, masterServices]);
 
   const handleNavClick = (id: string) => {
     setActiveSection(id);
@@ -531,7 +607,7 @@ export default function Header({
             transition={{ duration: 0.2 }}
             onMouseEnter={() => setHoveredItem(activeMegaItem.id)}
             onMouseLeave={() => setHoveredItem(null)}
-            className="absolute left-1/2 -translate-x-1/2 top-full w-[78vw] max-w-6xl bg-white/95 backdrop-blur-md border border-luxury-border/80 rounded-2xl shadow-2xl z-40 py-8 px-8 mt-2"
+            className="absolute left-1/2 -translate-x-1/2 top-full w-[82vw] max-w-7xl bg-white/95 backdrop-blur-md border border-luxury-border/80 rounded-2xl shadow-2xl z-40 py-8 px-8 mt-2"
           >
             {/* Top decorative gold line */}
             <div className="absolute top-0 left-0 w-full h-[2px] bg-gradient-to-r from-luxury-gold/30 via-luxury-gold to-luxury-gold/30 rounded-t-2xl" />
@@ -540,25 +616,28 @@ export default function Header({
               <div className="grid grid-cols-12 gap-8">
                 
                 {/* Left Column: Image and Category Title */}
-                <div className="col-span-2 flex flex-col pr-4 border-r border-luxury-border/60">
+                <div className="col-span-3 flex flex-col pr-5 border-r border-luxury-border/60">
                   <span className="text-xs font-serif font-medium uppercase tracking-[0.18em] text-luxury-text mb-3">
                     {activeMegaItem.desktopName || activeMegaItem.name}
                   </span>
-                  {activeMegaItem.imageUrl && (
-                    <div className="relative aspect-[3/4] w-full rounded-xl overflow-hidden shadow-md border border-luxury-border/60 group">
-                      <img 
-                        src={activeMegaItem.imageUrl} 
-                        alt={`${activeMegaItem.name} aesthetics`}
-                        className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
-                      />
-                      <div className="absolute inset-0 bg-gradient-to-t from-black/20 via-transparent to-transparent" />
-                    </div>
-                  )}
+                  <div className="relative aspect-[3/4] min-h-[210px] xl:min-h-[240px] w-full rounded-xl overflow-hidden shadow-md border border-luxury-border/60 bg-gradient-to-b from-[#0e141b] via-[#141b24] to-[#0a0e13] group">
+                    <ClinicImageWithPlaceholder
+                      src={hoveredMegaPreview ? hoveredMegaPreview.src : (activeMegaItem.imageUrl || '')}
+                      fallbackUrl={hoveredMegaPreview?.fallbackSrc}
+                      alt={hoveredMegaPreview?.label || `${activeMegaItem.name} aesthetics`}
+                      title={hoveredMegaPreview?.label || activeMegaItem.name}
+                      logoSize="md"
+                      showBrandText={false}
+                      containerClassName="relative w-full h-full overflow-hidden bg-gradient-to-b from-[#0e141b] via-[#141b24] to-[#0a0e13] flex items-center justify-center"
+                      className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/20 via-transparent to-transparent pointer-events-none" />
+                  </div>
                 </div>
 
                 {/* Right Columns: Dynamic Subcategory Mega Columns */}
                 <div
-                  className={`col-span-10 grid gap-x-6 gap-y-6 ${
+                  className={`col-span-9 grid gap-x-6 gap-y-6 ${
                     (activeMegaItem.megaColumns?.length || 0) === 1
                       ? 'grid-cols-1'
                       : (activeMegaItem.megaColumns?.length || 0) === 2
@@ -574,6 +653,20 @@ export default function Header({
                       <div key={col.id || col.title} className="flex flex-col">
                         <button
                           type="button"
+                          onMouseEnter={() =>
+                            setHoveredMegaPreview({
+                              src: col.imageUrl,
+                              fallbackSrc: undefined,
+                              label: col.title,
+                            })
+                          }
+                          onFocus={() =>
+                            setHoveredMegaPreview({
+                              src: col.imageUrl,
+                              fallbackSrc: undefined,
+                              label: col.title,
+                            })
+                          }
                           onClick={() => handleProcedureClick(col.title, activeMegaItem.branchCategory)}
                           className="text-left text-xs font-sans font-bold tracking-wider text-luxury-text hover:text-luxury-gold transition-colors mb-2.5 border-b border-luxury-border/80 pb-1.5 flex items-center justify-between group cursor-pointer"
                           title={col.title}
@@ -591,17 +684,38 @@ export default function Header({
                           {col.items.length > 0 ? (
                             col.items.map((subItem) => (
                               <button
-                                key={subItem}
-                                onClick={() => handleProcedureClick(subItem, activeMegaItem.branchCategory)}
+                                key={subItem.id || subItem.label}
+                                onMouseEnter={() =>
+                                  setHoveredMegaPreview({
+                                    src: subItem.imageUrl,
+                                    fallbackSrc: subItem.fallbackImageUrl,
+                                    label: subItem.title,
+                                  })
+                                }
+                                onFocus={() =>
+                                  setHoveredMegaPreview({
+                                    src: subItem.imageUrl,
+                                    fallbackSrc: subItem.fallbackImageUrl,
+                                    label: subItem.title,
+                                  })
+                                }
+                                onClick={() => handleProcedureClick(subItem.title, activeMegaItem.branchCategory)}
                                 className="text-left text-[11px] xl:text-xs text-luxury-subtext hover:text-luxury-gold hover:translate-x-0.5 transition-all py-1 cursor-pointer truncate"
-                                title={subItem}
+                                title={subItem.label}
                               >
-                                {subItem}
+                                {subItem.label}
                               </button>
                             ))
                           ) : (
                             <button
                               type="button"
+                              onMouseEnter={() =>
+                                setHoveredMegaPreview({
+                                  src: col.imageUrl,
+                                  fallbackSrc: undefined,
+                                  label: col.title,
+                                })
+                              }
                               onClick={() => handleProcedureClick(col.title, activeMegaItem.branchCategory)}
                               className="text-left text-[11px] xl:text-xs text-luxury-subtext hover:text-luxury-gold hover:translate-x-0.5 transition-all py-1 cursor-pointer"
                             >
@@ -976,15 +1090,15 @@ export default function Header({
                                   <div className="flex flex-col gap-0.5">
                                     {col.items.map((subItem) => (
                                       <button
-                                        key={subItem}
+                                        key={subItem.id || subItem.label}
                                         type="button"
                                         onClick={() => {
                                           setActiveMobileSubmenu(null);
-                                          handleProcedureClick(subItem, resolvedMobileSubmenu.branchCategory);
+                                          handleProcedureClick(subItem.title, resolvedMobileSubmenu.branchCategory);
                                         }}
                                         className="flex w-full items-center justify-between px-0 py-2 text-left text-lg font-normal text-silver-300 hover:text-white transition-colors cursor-pointer"
                                       >
-                                        <span>{subItem}</span>
+                                        <span>{subItem.label}</span>
                                         <ChevronRight className="h-5 w-5 text-white/40" />
                                       </button>
                                     ))}
