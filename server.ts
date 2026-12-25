@@ -6884,6 +6884,88 @@ app.get('/api/admin/blog-posts/:id/image', (req, res) => {
   }
 });
 
+// ============================================================================
+// SEO: Dynamic /sitemap.xml & /robots.txt (Placed before Vite/SPA fallback)
+// ============================================================================
+const escapeSitemapXml = (value: string): string =>
+  value
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&apos;');
+
+const getSitemapBaseUrl = (): string => {
+  try {
+    const clinic = getMergedClinicData() as Record<string, any>;
+    const raw = typeof clinic?.canonicalUrl === 'string' ? clinic.canonicalUrl.trim() : '';
+    if (/^https?:\/\/[a-z0-9.-]+/i.test(raw)) {
+      return raw.replace(/\/+$/, '');
+    }
+  } catch {
+    // Fallback to production clinic domain if clinic config cannot be read
+  }
+  return 'https://agereversalclinics.co.uk';
+};
+
+app.get('/sitemap.xml', (_req, res) => {
+  const baseUrl = getSitemapBaseUrl();
+  const lastmod = new Date().toISOString().split('T')[0];
+
+  const mainPages: Array<{
+    path: string;
+    changefreq: 'daily' | 'weekly' | 'monthly';
+    priority: string;
+  }> = [
+    { path: '/', changefreq: 'weekly', priority: '1.0' },
+    { path: '/treatments', changefreq: 'weekly', priority: '0.9' },
+    { path: '/pricing', changefreq: 'weekly', priority: '0.9' },
+    { path: '/about', changefreq: 'monthly', priority: '0.9' },
+    { path: '/transformations', changefreq: 'weekly', priority: '0.8' },
+    { path: '/reviews', changefreq: 'weekly', priority: '0.8' },
+    { path: '/shop', changefreq: 'weekly', priority: '0.8' },
+    { path: '/news', changefreq: 'weekly', priority: '0.8' },
+    { path: '/contact', changefreq: 'monthly', priority: '0.8' },
+  ];
+
+  const urlEntries = mainPages
+    .map(
+      (page) => `  <url>
+    <loc>${escapeSitemapXml(`${baseUrl}${page.path}`)}</loc>
+    <lastmod>${lastmod}</lastmod>
+    <changefreq>${page.changefreq}</changefreq>
+    <priority>${page.priority}</priority>
+  </url>`
+    )
+    .join('\n');
+
+  const xml = `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${urlEntries}
+</urlset>
+`;
+
+  res.setHeader('Content-Type', 'application/xml; charset=utf-8');
+  res.setHeader('Cache-Control', 'public, max-age=3600');
+  return res.status(200).send(xml);
+});
+
+app.get('/robots.txt', (_req, res) => {
+  const baseUrl = getSitemapBaseUrl();
+  const robotsTxt = `User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /admin/
+Disallow: /api/
+
+Sitemap: ${baseUrl}/sitemap.xml
+`;
+
+  res.setHeader('Content-Type', 'text/plain; charset=utf-8');
+  res.setHeader('Cache-Control', 'public, max-age=3600');
+  return res.status(200).send(robotsTxt);
+});
+
 // Vite or Static file serving
 const isProd = process.env.NODE_ENV === 'production';
 if (!isProd) {

@@ -377,7 +377,7 @@ export default function ServicePageView({ treatmentName, onClose, onBook }: Serv
         customTitle={data.seoMetaTitle || `${data.title} | ${data.category}`}
         customDescription={data.seoMetaDescription || data.description}
         customImage={data.heroMedia?.url || data.coverMedia?.url || data.imageUrl}
-        canonicalPath={`#treatment-${data.id}`}
+        canonicalPath={`/treatments/${data.id}`}
         customKeywords={data.seoKeywords}
         treatmentData={data}
       />

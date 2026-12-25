@@ -206,10 +206,61 @@ export const generateClinicalFAQSchema = () => {
 };
 
 /**
- * 4. Master Combined Graph: Generates the full Schema.org payload for the application
+ * 4. Generates WebSite Schema.org structured data tied to the main clinic entity
+ */
+export const generateWebSiteSchema = (clinicData: ClinicData = CLINIC_DATA) => {
+  const baseUrl = (clinicData.canonicalUrl || 'https://agereversalclinics.co.uk').replace(/\/+$/, '');
+  return {
+    '@type': 'WebSite',
+    '@id': `${baseUrl}/#website`,
+    url: `${baseUrl}/`,
+    name: clinicData.name,
+    description: clinicData.metaDescription,
+    inLanguage: 'en-GB',
+    publisher: {
+      '@id': `${baseUrl}/#medical-clinic`
+    }
+  };
+};
+
+/**
+ * 5. Generates SiteNavigationElement Schema.org structured data for primary pages (sitelinks hint)
+ */
+export const generateSiteNavigationSchema = (clinicData: ClinicData = CLINIC_DATA) => {
+  const baseUrl = (clinicData.canonicalUrl || 'https://agereversalclinics.co.uk').replace(/\/+$/, '');
+  const mainNavItems = [
+    { name: 'Home', description: 'Premier medical, surgical & cosmetic dermatology clinic in London', path: '/' },
+    { name: 'Treatments', description: 'Explore aesthetic injectables, regenerative medicine, dermatology & body contouring', path: '/treatments' },
+    { name: 'Pricing', description: 'Transparent single-session and multi-session treatment package rates', path: '/pricing' },
+    { name: 'About', description: 'Our GMC-registered doctors, Harley Street heritage & clinical philosophy', path: '/about' },
+    { name: 'Transformations', description: 'Verified patient before & after clinical case results', path: '/transformations' },
+    { name: 'Reviews', description: 'Verified 5-star patient reviews and testimonials', path: '/reviews' },
+    { name: 'Shop', description: 'Doctor-formulated medical-grade active skincare', path: '/shop' },
+    { name: 'News', description: 'Clinical journal articles, research & treatment guides', path: '/news' },
+    { name: 'Contact', description: 'Book a private consultation and view clinic locations', path: '/contact' },
+  ];
+
+  return {
+    '@type': 'ItemList',
+    '@id': `${baseUrl}/#site-navigation`,
+    name: 'Primary Site Navigation',
+    itemListElement: mainNavItems.map((item, idx) => ({
+      '@type': 'SiteNavigationElement',
+      position: idx + 1,
+      name: item.name,
+      description: item.description,
+      url: `${baseUrl}${item.path}`,
+    })),
+  };
+};
+
+/**
+ * 6. Master Combined Graph: Generates the full Schema.org payload for the application
  */
 export const generateAllClinicalSchemas = (clinicData: ClinicData = CLINIC_DATA) => {
   const clinicSchema = generateMedicalClinicSchema(clinicData);
+  const webSiteSchema = generateWebSiteSchema(clinicData);
+  const siteNavSchema = generateSiteNavigationSchema(clinicData);
   const proceduresSchema = generateMedicalProceduresSchema();
   const faqSchema = generateClinicalFAQSchema();
   const productSchemas = generateAllProductsSchema();
@@ -217,6 +268,8 @@ export const generateAllClinicalSchemas = (clinicData: ClinicData = CLINIC_DATA)
   return {
     '@context': 'https://schema.org',
     '@graph': [
+      webSiteSchema,
+      siteNavSchema,
       clinicSchema,
       faqSchema,
       ...proceduresSchema,

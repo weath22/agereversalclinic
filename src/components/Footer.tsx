@@ -97,9 +97,6 @@ export default function Footer() {
               <br />
               {primaryLoc?.address || "2ND FLOOR, 4 HARLEY STREET"}, {primaryLoc?.city || "LONDON"}, {primaryLoc?.postalCode || "W1G 9PB"}
             </p>
-            <div className="mt-5 text-[11px] text-white/40 font-light">
-              In partnership with Jaipur Medical Chambers
-            </div>
           </div>
 
           {/* Logo brand centerpiece */}
@@ -210,7 +207,15 @@ export default function Footer() {
             </button>
           </div>
 
-          <div className="hidden lg:flex lg:justify-end lg:items-center">
+          <div className="hidden lg:flex lg:justify-end lg:items-center lg:gap-4">
+            <a
+              href="/sitemap.xml"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-[11px] uppercase tracking-[0.18em] text-white/50 hover:text-[#D8C2A3] transition-colors font-sans underline underline-offset-4 decoration-white/15 hover:decoration-[#D8C2A3] shrink-0"
+            >
+              Sitemap
+            </a>
             <button
               type="button"
               onClick={() => setIsAccessibilityOpen(true)}
@@ -230,15 +235,25 @@ export default function Footer() {
             RIGHTS RESERVED. <br className="sm:hidden" />
           </p>
 
-          <button
-            type="button"
-            onClick={() => setIsAccessibilityOpen(true)}
-            className="inline-flex items-center gap-2 text-[10px] md:text-[11px] uppercase tracking-[0.18em] text-white/60 hover:text-[#D8C2A3] hover:bg-white/5 border border-white/10 hover:border-[#D8C2A3]/40 transition-all duration-300 font-sans cursor-pointer group py-1.5 px-4 mb-3 rounded-full"
-            aria-label="Open Accessibility Statement"
-          >
-            <Accessibility className="w-3.5 h-3.5 text-[#D8C2A3] group-hover:scale-110 transition-transform" strokeWidth={1.5} />
-            <span className="underline underline-offset-4 decoration-white/20 group-hover:decoration-[#D8C2A3]">Accessibility Statement</span>
-          </button>
+          <div className="flex items-center justify-center gap-3 flex-wrap mb-3">
+            <button
+              type="button"
+              onClick={() => setIsAccessibilityOpen(true)}
+              className="inline-flex items-center gap-2 text-[10px] md:text-[11px] uppercase tracking-[0.18em] text-white/60 hover:text-[#D8C2A3] hover:bg-white/5 border border-white/10 hover:border-[#D8C2A3]/40 transition-all duration-300 font-sans cursor-pointer group py-1.5 px-4 rounded-full"
+              aria-label="Open Accessibility Statement"
+            >
+              <Accessibility className="w-3.5 h-3.5 text-[#D8C2A3] group-hover:scale-110 transition-transform" strokeWidth={1.5} />
+              <span className="underline underline-offset-4 decoration-white/20 group-hover:decoration-[#D8C2A3]">Accessibility Statement</span>
+            </button>
+            <a
+              href="/sitemap.xml"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-[10px] md:text-[11px] uppercase tracking-[0.18em] text-white/50 hover:text-[#D8C2A3] transition-colors font-sans underline underline-offset-4 decoration-white/15 hover:decoration-[#D8C2A3]"
+            >
+              Sitemap
+            </a>
+          </div>
         </div>
       </div>
 

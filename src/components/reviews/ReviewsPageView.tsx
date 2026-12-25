@@ -53,7 +53,7 @@ export const ReviewsPageView: React.FC<ReviewsPageViewProps> = ({
       <ClinicalSEOHead
         customTitle="Patient Reviews & Verified Testimonials | Europe's Top Rated Clinic"
         customDescription="Read 100k+ verified 5-star clinical reviews and transformation stories from real patients at Age Reversal Clinics London Harley Street."
-        canonicalPath="#reviews"
+        canonicalPath="/reviews"
       />
 
       {/* Top Floating Back Bar */}

@@ -1,4 +1,4 @@
-import { useState, useEffect, Suspense } from 'react';
+import { useState, useEffect, useRef, Suspense } from 'react';
 import TopBar from './components/TopBar';
 import HotSaleBanner from './components/HotSaleBanner';
 import Header from './components/Header';
@@ -47,25 +47,97 @@ const PricingPageView = lazyWithRetry(() => import('./components/pricing/Pricing
 const TransformationsPageView = lazyWithRetry(() => import('./components/transformations/TransformationsPageView'), 'TransformationsPageView');
 const ReviewsPageView = lazyWithRetry(() => import('./components/reviews/ReviewsPageView'), 'ReviewsPageView');
 
+type MainRouteView =
+  | 'home'
+  | 'admin'
+  | 'about'
+  | 'treatments'
+  | 'pricing'
+  | 'transformations'
+  | 'reviews'
+  | 'shop'
+  | 'news'
+  | 'contact';
+
+function normalizePathname(rawPath: string): string {
+  const cleaned = (rawPath || '/').toLowerCase().replace(/\/+$/, '');
+  return cleaned || '/';
+}
+
+function resolveRouteFromLocation(): MainRouteView {
+  if (typeof window === 'undefined') return 'home';
+  const pathname = normalizePathname(window.location.pathname);
+  const hash = (window.location.hash || '').toLowerCase();
+
+  if (hash === '#admin' || pathname === '/admin' || pathname.startsWith('/admin/')) {
+    return 'admin';
+  }
+  if (pathname === '/about') return 'about';
+  if (pathname === '/treatments') return 'treatments';
+  if (pathname === '/pricing') return 'pricing';
+  if (pathname === '/transformations') return 'transformations';
+  if (pathname === '/reviews' || hash === '#reviews') return 'reviews';
+  if (pathname === '/shop') return 'shop';
+  if (pathname === '/news' || hash === '#news' || hash === '#latest-news') return 'news';
+  if (pathname === '/contact' || hash === '#contact' || hash === '#preferred-consultation') return 'contact';
+  return 'home';
+}
+
+function getPathForRoute(route: MainRouteView): string {
+  switch (route) {
+    case 'admin':
+      return '/admin';
+    case 'about':
+      return '/about';
+    case 'treatments':
+      return '/treatments';
+    case 'pricing':
+      return '/pricing';
+    case 'transformations':
+      return '/transformations';
+    case 'reviews':
+      return '/reviews';
+    case 'shop':
+      return '/shop';
+    case 'news':
+      return '/news';
+    case 'contact':
+      return '/contact';
+    default:
+      return '/';
+  }
+}
+
 export default function App() {
-  const [isAdminOpen, setIsAdminOpen] = useState(false);
-  const [activeSection, setActiveSection] = useState('home');
+  const initialRoute = resolveRouteFromLocation();
+
+  const [isAdminOpen, setIsAdminOpen] = useState(initialRoute === 'admin');
+  const [activeSection, setActiveSection] = useState(
+    initialRoute === 'news'
+      ? 'latest-news'
+      : initialRoute === 'contact'
+      ? 'preferred-consultation'
+      : 'home'
+  );
   const [preferredService, setPreferredService] = useState<string>('');
   const [selectedTreatment, setSelectedTreatment] = useState<string | null>(null);
   const [selectedArticle, setSelectedArticle] = useState<Article | null>(null);
   const [selectedConsultant, setSelectedConsultant] = useState<string | null>(null);
-  const [isExploreOpen, setIsExploreOpen] = useState(false);
-  const [isAboutOpen, setIsAboutOpen] = useState(false);
-  const [isPricingOpen, setIsPricingOpen] = useState(false);
+  const [isExploreOpen, setIsExploreOpen] = useState(initialRoute === 'treatments');
+  const [isAboutOpen, setIsAboutOpen] = useState(initialRoute === 'about');
+  const [isPricingOpen, setIsPricingOpen] = useState(initialRoute === 'pricing');
   const [pricingCategoryFilter, setPricingCategoryFilter] = useState<string | undefined>(undefined);
-  const [isTransformationsOpen, setIsTransformationsOpen] = useState(false);
-  const [isReviewsOpen, setIsReviewsOpen] = useState(false);
-  const [isShopOpen, setIsShopOpen] = useState(false);
+  const [isTransformationsOpen, setIsTransformationsOpen] = useState(initialRoute === 'transformations');
+  const [isReviewsOpen, setIsReviewsOpen] = useState(initialRoute === 'reviews');
+  const [isShopOpen, setIsShopOpen] = useState(initialRoute === 'shop');
   const [shopRangeFilter, setShopRangeFilter] = useState<string | undefined>(undefined);
   const [selectedShopProduct, setSelectedShopProduct] = useState<ShopProduct | null>(null);
   const [returnArticle, setReturnArticle] = useState<Article | null>(null);
   const [returnToTransformations, setReturnToTransformations] = useState(false);
   const [scrollTrigger, setScrollTrigger] = useState(0);
+
+  const isRestoringFromHistoryRef = useRef(false);
+  const hasMountedRouteSyncRef = useRef(false);
 
   // Dynamic homepage configs
   const [headerConfig, setHeaderConfig] = useState<HeaderConfig>(() => getHeaderConfig());
@@ -73,24 +145,120 @@ export default function App() {
   const [specialistAreasConfig, setSpecialistAreasConfig] = useState<SpecialistAreasConfig>(() => getSpecialistAreasConfig());
   const [treatmentsConfig, setTreatmentsConfig] = useState<TreatmentsConfig>(() => getTreatmentsConfig());
 
+  // Sync view state when browser navigates via Back/Forward or legacy hash links
   useEffect(() => {
-    const checkHash = () => {
-      if (window.location.hash === '#admin' || window.location.pathname === '/admin' || window.location.pathname.startsWith('/admin')) {
-        setIsAdminOpen(true);
-      } else {
-        setIsAdminOpen(false);
+    const syncFromLocation = () => {
+      const route = resolveRouteFromLocation();
+      isRestoringFromHistoryRef.current = true;
+
+      setIsAdminOpen(route === 'admin');
+      setIsAboutOpen(route === 'about');
+      setIsExploreOpen(route === 'treatments');
+      setIsPricingOpen(route === 'pricing');
+      setIsTransformationsOpen(route === 'transformations');
+      setIsReviewsOpen(route === 'reviews');
+      setIsShopOpen(route === 'shop');
+
+      setSelectedTreatment(null);
+      setSelectedArticle(null);
+      setSelectedConsultant(null);
+      setSelectedShopProduct(null);
+      setReturnArticle(null);
+      setReturnToTransformations(false);
+
+      if (route === 'news') {
+        setActiveSection('latest-news');
+        setScrollTrigger((prev) => prev + 1);
+      } else if (route === 'contact') {
+        setActiveSection('preferred-consultation');
+        setScrollTrigger((prev) => prev + 1);
+      } else if (route === 'home') {
+        setActiveSection('home');
       }
 
-      if (window.location.hash === '#reviews') {
-        setIsReviewsOpen(true);
+      if (route !== 'home' && route !== 'news' && route !== 'contact') {
+        window.scrollTo({ top: 0, behavior: 'auto' });
       }
     };
-    
-    checkHash();
-    
-    window.addEventListener('hashchange', checkHash);
-    return () => window.removeEventListener('hashchange', checkHash);
+
+    window.addEventListener('popstate', syncFromLocation);
+    window.addEventListener('hashchange', syncFromLocation);
+    return () => {
+      window.removeEventListener('popstate', syncFromLocation);
+      window.removeEventListener('hashchange', syncFromLocation);
+    };
   }, []);
+
+  // Push clean crawlable URL paths when active main view changes
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+
+    // Preserve URL while viewing detail overlays (handled in a later task)
+    if (!isAdminOpen && (selectedTreatment || selectedArticle || selectedConsultant)) {
+      isRestoringFromHistoryRef.current = false;
+      hasMountedRouteSyncRef.current = true;
+      return;
+    }
+
+    const currentRoute: MainRouteView = isAdminOpen
+      ? 'admin'
+      : isAboutOpen
+      ? 'about'
+      : isExploreOpen
+      ? 'treatments'
+      : isPricingOpen
+      ? 'pricing'
+      : isTransformationsOpen
+      ? 'transformations'
+      : isReviewsOpen
+      ? 'reviews'
+      : isShopOpen
+      ? 'shop'
+      : activeSection === 'latest-news' || activeSection === 'news'
+      ? 'news'
+      : activeSection === 'preferred-consultation' || activeSection === 'contact'
+      ? 'contact'
+      : 'home';
+
+    const targetPath = getPathForRoute(currentRoute);
+
+    if (isRestoringFromHistoryRef.current) {
+      isRestoringFromHistoryRef.current = false;
+      hasMountedRouteSyncRef.current = true;
+      return;
+    }
+
+    const currentPath = normalizePathname(window.location.pathname);
+    const hasLegacyHash =
+      window.location.hash === '#admin' ||
+      window.location.hash === '#reviews' ||
+      window.location.hash === '#news' ||
+      window.location.hash === '#latest-news' ||
+      window.location.hash === '#contact' ||
+      window.location.hash === '#preferred-consultation';
+
+    if (currentPath !== targetPath || hasLegacyHash) {
+      if (!hasMountedRouteSyncRef.current) {
+        window.history.replaceState(null, '', targetPath);
+      } else {
+        window.history.pushState(null, '', targetPath);
+      }
+    }
+
+    hasMountedRouteSyncRef.current = true;
+  }, [
+    isAdminOpen,
+    isAboutOpen,
+    isExploreOpen,
+    isPricingOpen,
+    isTransformationsOpen,
+    isReviewsOpen,
+    isShopOpen,
+    activeSection,
+    selectedTreatment,
+    selectedArticle,
+    selectedConsultant,
+  ]);
 
   useEffect(() => {
     const syncConfigs = () => {
@@ -117,9 +285,9 @@ export default function App() {
   const handleToggleAdmin = (open: boolean) => {
     setIsAdminOpen(open);
     if (open) {
-      window.location.hash = 'admin';
+      window.history.pushState(null, '', '/admin');
     } else {
-      window.location.hash = '';
+      window.history.pushState(null, '', '/');
       // Return to main clinic site cleanly
       setActiveSection('home');
     }
@@ -252,9 +420,21 @@ export default function App() {
     }
   };
 
-  // Robust scroll behavior when clicking navigation sections
+  // Robust scroll behavior when clicking navigation sections on the homepage
   useEffect(() => {
-    if (activeSection) {
+    const isSubPageOpen =
+      isAdminOpen ||
+      isAboutOpen ||
+      isExploreOpen ||
+      isPricingOpen ||
+      isTransformationsOpen ||
+      isReviewsOpen ||
+      isShopOpen ||
+      Boolean(selectedTreatment) ||
+      Boolean(selectedArticle) ||
+      Boolean(selectedConsultant);
+
+    if (activeSection && !isSubPageOpen) {
       const scrollTimer = setTimeout(() => {
         const element = activeSection === 'home'
           ? document.getElementById('home') || document.body
@@ -265,36 +445,36 @@ export default function App() {
       }, 150);
       return () => clearTimeout(scrollTimer);
     }
-  }, [activeSection, scrollTrigger, selectedTreatment, selectedArticle, selectedConsultant, isExploreOpen, isShopOpen, isPricingOpen, isAboutOpen, isTransformationsOpen, isReviewsOpen]);
+  }, [activeSection, scrollTrigger, isAdminOpen, selectedTreatment, selectedArticle, selectedConsultant, isExploreOpen, isShopOpen, isPricingOpen, isAboutOpen, isTransformationsOpen, isReviewsOpen]);
 
 
   // Dynamic SEO metadata based on current active view
   let seoTitle: string | undefined;
   let seoDescription: string | undefined;
   let seoImage: string | undefined;
-  let seoPath = '';
+  let seoPath = '/';
 
   if (selectedConsultant) {
     seoTitle = `${selectedConsultant} | Medical Consultant`;
     seoDescription = `Consultant profile, clinical qualifications, and medical specialties for ${selectedConsultant} at Age Reversal Clinics.`;
-    seoPath = `#consultant-${selectedConsultant.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
+    seoPath = `/specialists/${selectedConsultant.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}`;
   } else if (isTransformationsOpen) {
     seoTitle = 'Before & After Transformations | Clinical Case Results';
     seoDescription = 'Explore verified patient before and after results, clinical protocols, and recommended skincare regimens at Age Reversal Clinics.';
-    seoPath = '#transformations';
+    seoPath = '/transformations';
   } else if (isReviewsOpen) {
     seoTitle = 'Patient Reviews & 5-Star Stories | Europe\'s Top Rated Clinic';
     seoDescription = 'Explore verified patient reviews, 5-star ratings, and transformation feedback for Age Reversal Clinics London Harley Street.';
-    seoPath = '#reviews';
+    seoPath = '/reviews';
   } else if (isExploreOpen) {
     seoTitle = 'All Treatments & Clinical Categories';
     seoDescription = 'Browse all aesthetic injectables, regenerative medicine, dermatology, and body contouring treatments at our London Harley Street clinic.';
-    seoPath = '#explore-treatments';
+    seoPath = '/treatments';
   } else if (selectedArticle) {
     seoTitle = selectedArticle.seoTitle || `${selectedArticle.title} | Clinical Journal`;
     seoDescription = selectedArticle.metaDescription || selectedArticle.description || selectedArticle.title;
     seoImage = selectedArticle.image;
-    seoPath = `#article-${selectedArticle.slug || selectedArticle.id}`;
+    seoPath = `/news/${selectedArticle.slug || selectedArticle.id}`;
   } else if (selectedTreatment) {
     const config = getTreatmentDetailsConfig();
     const cleaned = selectedTreatment.replace(/\s*\([£$€]\s*\d[^)]*\)\s*$/, '').trim();
@@ -312,29 +492,37 @@ export default function App() {
       : null;
     seoTitle = activeTreatment?.seoMetaTitle || `${activeTreatment?.title || cleaned} | Treatment Details & Packages`;
     seoDescription = activeTreatment?.seoMetaDescription || activeTreatment?.description || `Discover clinical protocols, procedure times, downtime, expected benefits, and pricing packages for ${cleaned} at Age Reversal Clinics.`;
-    seoPath = `#treatment-${slug}`;
+    seoPath = `/treatments/${slug}`;
     if (activeTreatment?.heroMedia?.url || activeTreatment?.imageUrl) {
       seoImage = activeTreatment.heroMedia?.url || activeTreatment.imageUrl;
     }
   } else if (isAboutOpen) {
     seoTitle = 'About Our Clinic | Medical Heritage & Philosophy';
     seoDescription = 'Learn about Age Reversal Clinics, our GMC-registered doctors, London Harley Street heritage, and clinical philosophy.';
-    seoPath = '#about';
+    seoPath = '/about';
   } else if (isPricingOpen) {
     seoTitle = 'Pricing & Treatment Packages | Transparent Clinical Rates';
     seoDescription = 'Explore transparent single-session and multi-session package rates with savings badges at Age Reversal Clinics.';
-    seoPath = '#pricing';
+    seoPath = '/pricing';
   } else if (isShopOpen) {
     if (selectedShopProduct) {
       seoTitle = `${selectedShopProduct.name} | Medical Skincare`;
       seoDescription = selectedShopProduct.description;
       seoImage = selectedShopProduct.image;
-      seoPath = `#product-${selectedShopProduct.id}`;
+      seoPath = `/shop/${selectedShopProduct.id}`;
     } else {
       seoTitle = 'Medical Skincare Shop | Doctor-Formulated Formulations';
       seoDescription = 'Browse physician-curated medical-grade active skincare, barrier recovery creams, and post-procedure soothing serums.';
-      seoPath = '#shop';
+      seoPath = '/shop';
     }
+  } else if (activeSection === 'latest-news' || activeSection === 'news') {
+    seoTitle = 'Clinical Journal & Latest News';
+    seoDescription = 'Read the latest medical aesthetics research, treatment guides, and clinic updates from Age Reversal Clinics London.';
+    seoPath = '/news';
+  } else if (activeSection === 'preferred-consultation' || activeSection === 'contact') {
+    seoTitle = 'Book a Consultation & Clinic Locations';
+    seoDescription = 'Schedule a private aesthetic dermatology consultation at Age Reversal Clinics London. View addresses, opening hours, and direct contact options.';
+    seoPath = '/contact';
   }
 
   // Resolve matching treatment data if viewing a treatment
@@ -415,7 +603,20 @@ export default function App() {
         activeSection={activeSection}
         setActiveSection={handleActiveSectionChange}
         headerConfig={headerConfig}
-        onAboutClick={() => setIsAboutOpen(true)}
+        onAboutClick={() => {
+          setSelectedConsultant(null);
+          setIsExploreOpen(false);
+          setSelectedArticle(null);
+          setSelectedTreatment(null);
+          setIsPricingOpen(false);
+          setIsTransformationsOpen(false);
+          setIsReviewsOpen(false);
+          setIsShopOpen(false);
+          setReturnArticle(null);
+          setSelectedShopProduct(null);
+          setIsAboutOpen(true);
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }}
         onShopClick={(rangeFilter) => {
           setSelectedConsultant(null);
           setIsExploreOpen(false);

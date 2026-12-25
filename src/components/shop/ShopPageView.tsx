@@ -220,7 +220,7 @@ export const ShopPageView: React.FC<ShopPageViewProps> = ({
         productData={selectedProduct}
         customTitle={selectedProduct ? undefined : 'Medical Skincare Boutique | Active Formulations'}
         customDescription={selectedProduct ? undefined : 'Explore physician-curated active medical skincare, barrier recovery creams, and post-procedure serums.'}
-        canonicalPath={selectedProduct ? `#product-${selectedProduct.id}` : '#shop'}
+        canonicalPath={selectedProduct ? `/shop/${selectedProduct.id}` : '/shop'}
       />
 
       {/* Luxury Gold & Champagne Ambient Lighting (Matches Header CTA Theme) */}

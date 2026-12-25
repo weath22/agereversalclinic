@@ -348,7 +348,7 @@ export const CLINIC_DATA: ClinicData = {
       {
         "id": "p4",
         "title": "World-Class Medical Team",
-        "description": "Saveface-registered aesthetic practitioner and clinical nurse specialists with decades of specialized international expertise.",
+        "description": "Saveface-registered aesthetic doctors and clinical nurse specialists with decades of specialized international expertise.",
         "iconName": "Medal",
         "badge": "Saveface Registered",
         "imageUrl": "/assets/clinic-pillar-4.webp?v=1798200295930"

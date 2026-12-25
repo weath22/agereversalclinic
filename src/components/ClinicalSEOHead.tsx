@@ -107,6 +107,19 @@ export default function ClinicalSEOHead({
       return val;
     };
 
+    const baseUrl = (
+      clinicData.canonicalUrl ||
+      (typeof window !== 'undefined' ? window.location.origin : 'https://agereversalclinics.co.uk')
+    ).replace(/\/+$/, '');
+    const rawCanonical = (canonicalPath || '').trim();
+    const normalizedCanonicalPath = !rawCanonical || rawCanonical === '/'
+      ? ''
+      : rawCanonical.startsWith('/')
+      ? rawCanonical
+      : rawCanonical.startsWith('#')
+      ? `/${rawCanonical.slice(1)}`
+      : `/${rawCanonical}`;
+
     let pageDescription = customDescription || clinicData.metaDescription;
     let pageImage =
       cleanSocialImg(customImage) ||
@@ -117,7 +130,7 @@ export default function ClinicalSEOHead({
       (typeof window !== 'undefined' && window.location?.origin
         ? `${window.location.origin}/assets/clinic-og-image.webp`
         : '/assets/clinic-og-image.webp');
-    let pageUrl = `${clinicData.canonicalUrl}${canonicalPath}`;
+    let pageUrl = `${baseUrl}${normalizedCanonicalPath || '/'}`;
     let ogType = productData ? 'product' : articleData ? 'article' : 'website';
 
     if (productData) {
@@ -125,7 +138,7 @@ export default function ClinicalSEOHead({
       pageDescription = `${productData.description} Active Ingredients: ${productData.keyIngredients?.slice(0, 3).join(', ')}. Volume: ${productData.volume || 'Standard'}. Price: £${productData.price.toFixed(2)}`;
       const cleanProdImg = cleanSocialImg(productData.image);
       if (cleanProdImg) pageImage = cleanProdImg;
-      pageUrl = `${clinicData.canonicalUrl}/#product-${productData.id}`;
+      pageUrl = `${baseUrl}/shop/${encodeURIComponent(productData.id)}`;
     }
 
     if (treatmentData) {
@@ -133,7 +146,7 @@ export default function ClinicalSEOHead({
       pageDescription = `${treatmentData.description} Starting from ${treatmentData.price || '£250'}. Harley Street clinical excellence and bespoke recovery protocols.`;
       const cleanTreatImg = cleanSocialImg(treatmentData.imageUrl);
       if (cleanTreatImg) pageImage = cleanTreatImg;
-      pageUrl = `${clinicData.canonicalUrl}/#treatment-${treatmentData.id}`;
+      pageUrl = `${baseUrl}/treatments/${encodeURIComponent(treatmentData.id)}`;
     }
 
     if (articleData) {
@@ -152,7 +165,7 @@ export default function ClinicalSEOHead({
       if (articleData.canonicalUrl && articleData.canonicalUrl.startsWith('http')) {
         pageUrl = articleData.canonicalUrl;
       } else {
-        pageUrl = `${clinicData.canonicalUrl}/#article-${articleSlug}`;
+        pageUrl = `${baseUrl}/news/${encodeURIComponent(articleSlug)}`;
       }
       ogType = 'article';
     }
