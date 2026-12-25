@@ -53,7 +53,6 @@ export interface ClinicAwardItem {
   title: string;
   year: string;
   organization: string;
-  iconName?: string;
   imageUrl?: string;
 }
 
@@ -149,11 +148,10 @@ export interface ClinicAccreditationsSection {
 export interface ClinicSocialVideoItem {
   id: string;
   videoUrl: string;
-  socialPostUrl?: string;
   handle?: string;
   title?: string;
   posterUrl?: string;
-  platform?: 'instagram' | 'tiktok' | 'youtube' | 'video';
+  platform?: 'tiktok' | 'youtube' | 'video';
 }
 
 export interface ClinicData {
@@ -230,7 +228,7 @@ export const CLINIC_DATA: ClinicData = {
     "Medical aesthetics UK",
     "Aesthetic clinics UK"
   ],
-  "ogImage": "/assets/clinic-og-image.webp?v=1795349973781",
+  "ogImage": "/assets/clinic-og-image.webp?v=1795358115884",
   "logo": {
     "icon": "/assets/clinic-logo-icon.webp?v=1793675846495",
     "alt": "Age Reversal Clinics Logo",
@@ -337,7 +335,7 @@ export const CLINIC_DATA: ClinicData = {
         "description": "Exceptional transformations with a verified 4.9/5 star rating from over 2,000 genuine patient reviews.",
         "iconName": "Star",
         "badge": "4.9/5 ★ (2,000+ Reviews)",
-        "imageUrl": "/assets/clinic-pillar-2.webp?v=1793945264186"
+        "imageUrl": "/assets/clinic-pillar-2.webp?v=1798203081508"
       },
       {
         "id": "p3",
@@ -350,10 +348,10 @@ export const CLINIC_DATA: ClinicData = {
       {
         "id": "p4",
         "title": "World-Class Medical Team",
-        "description": "GMC-registered aesthetic doctors and clinical nurse specialists with decades of specialized international expertise.",
+        "description": "Saveface-registered aesthetic practitioner and clinical nurse specialists with decades of specialized international expertise.",
         "iconName": "Medal",
-        "badge": "GMC Registered",
-        "imageUrl": "/assets/clinic-pillar-4.webp?v=1793630163227"
+        "badge": "Saveface Registered",
+        "imageUrl": "/assets/clinic-pillar-4.webp?v=1798200295930"
       }
     ]
   },
@@ -578,7 +576,7 @@ export const CLINIC_DATA: ClinicData = {
       },
       {
         "id": "room-3",
-        "title": "Hair Studio",
+        "title": "Laser & Diagnostic Suite",
         "tag": "Technology",
         "image": "/assets/clinic-facility-3.webp?v=1795274879621",
         "imageAlt": "Laser & Diagnostic Suite at Age Reversal Clinics"
@@ -588,7 +586,7 @@ export const CLINIC_DATA: ClinicData = {
         "title": "Executive Recovery Lounge",
         "tag": "Sanctuary",
         "image": "/assets/clinic-facility-4.webp?v=1795274903664",
-        "imageAlt": "Age Reversal Showcase"
+        "imageAlt": "Executive Recovery Lounge at Age Reversal Clinics"
       }
     ]
   },
